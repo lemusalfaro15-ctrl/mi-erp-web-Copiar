@@ -274,6 +274,15 @@ table.libro tr.tot td{font-weight:700;background:var(--bg)}table.libro tr.falta 
 @media(max-width:820px){.ubr{flex-wrap:wrap}.ubq{width:100%;padding-left:23px}.frow{grid-template-columns:minmax(70px,110px) 1fr auto}.kp.kp3{grid-template-columns:1fr}}
 
 .fsi .sem,.fsg .sem{flex:none}
+/* ===== Lista desplegable (funciona igual en celular y computadora) ===== */
+.ddw{position:relative}.ddw input{width:100%;padding-right:44px}
+.ddb{position:absolute;right:4px;top:4px;bottom:4px;width:38px;border:0;background:transparent;color:var(--mu);border-radius:10px;display:grid;place-items:center;cursor:pointer}
+.ddb:hover{background:var(--sd)}.ddw.op .ddb svg{transform:rotate(180deg)}
+.ddl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;background:var(--pn);border:1.5px solid var(--ln);border-radius:14px;box-shadow:0 14px 34px rgba(10,20,40,.18);max-height:260px;overflow-y:auto;padding:4px;overscroll-behavior:contain}
+.ddo{padding:10px 12px;border-radius:10px;cursor:pointer;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.ddo b{font-weight:600;font-size:15px}.ddo small{color:var(--mu);font-size:12.5px}
+.ddo:hover,.ddo.on{background:var(--sd)}.ddo.ddn{color:var(--sba);font-weight:600}
+.ddv{padding:12px;color:var(--mu);font-size:14px}
 </style></head><body>
 <div id="app"><p style="padding:24px">Cargando el sistema…</p></div><div id="md"></div><div id="ts" role="status" aria-live="polite"></div><div id="print"></div><div id="np" hidden></div><div id="scv"></div><div id="pinv"></div><style id="pg"></style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -796,7 +805,7 @@ document.addEventListener('click',e=>{if(NO&&!e.target.closest('.nbell')){NO=0;n
 addEventListener('resize',()=>{if(NO)nPos()});
 
 /* ---------- Inventario ampliado (reemplaza vistas del POS) ---------- */
-function pUnitR(){const u=$('#x_punit').value,a=uA(u),n=uNc(u),st=$('#x_pst');$('#x_lpr').textContent=`Precio de venta por ${n} (IVA incl.)`;$('#x_lco').textContent=`Costo por ${n} (sin IVA)`;$('#x_lmin').textContent=`Avisar cuando queden (${a})`;if(st){$('#x_lst').textContent=`Existencia inicial (${a})`;st.step=uD(u)?'0.01':'1'}}
+function pUnitR(){const u=$('#x_punit').value,a=uA(u),n=uNc(u),st=$('#x_pst');$('#x_lpr').textContent=`Precio de venta por ${n} (IVA incl.)`;$('#x_lco').textContent=`Costo por ${n} (sin IVA)`;$('#x_lmin').textContent=`Mínimo mientras no haya ventas (${a})`;if(st){$('#x_lst').textContent=`Existencia inicial (${a})`;st.step=uD(u)?'0.01':'1'}}
 function pimR(){const b=$('#x_fbx');if(!b)return;const f=S.pimg===undefined?IMG[S.pc0]:S.pimg;b.innerHTML=f?`<img src="${esc(f)}" alt="Imagen del producto">`:`<span>${ic('img')}<br>Agregar<br>imagen</span>`;$('#x_fq').hidden=!f}
 async function pimF(inp){const f=inp.files&&inp.files[0];if(inp.value)inp.value='';if(!f)return;if(f.type&&!f.type.startsWith('image/'))return toast('Ese archivo no es una imagen');$('#x_fbx').innerHTML='<span>Cargando…</span>';try{S.pimg=await imgProc(f)}catch(e){toast(e.message=='grande'?'La imagen pesa más de 25 MB':/hei[cf]/i.test(f.name)?'Este navegador no abre fotos HEIC de iPhone; cámbiela a JPG':'No se pudo abrir esa imagen; pruebe con JPG o PNG')}pimR()}
 
@@ -1245,13 +1254,13 @@ function prodM(code,pre){const p=code?db.products.find(x=>x.code==code):null,v=p
  <div class="fld"><label for="x_pcode">Código de barras</label><div class="ha" style="flex-wrap:nowrap"><input id="x_pcode" style="flex:1" value="${esc(v.code)}" ${p?'disabled':''} autocomplete="off" placeholder="Escanee, escriba o deje vacío" oninput="bcDraw($('#x_pbc'),this.value.trim())">${p?'':`<button type="button" class="b ib" title="Escanear con cámara" aria-label="Escanear con cámara" onclick="camScan('prod')">${ic('cam')}</button><button type="button" class="b" onclick="$('#x_pcode').value=genCode();bcDraw($('#x_pbc'),$('#x_pcode').value)">Generar</button>`}</div><small class="mu">${p?'El código de barras no se cambia porque identifica las ventas y compras ya registradas.':'Si el producto no trae código (pan, granel), toque Generar o déjelo vacío y se crea uno interno.'}</small></div><div class="cbx" id="x_pbc"></div>
  <div class="fld"><label for="x_pname">Nombre del producto</label><input id="x_pname" value="${esc(v.name)}" placeholder="Ej. Frijol rojo de seda"></div>
  <div class="f2"><div class="fld"><label for="x_punit">Unidad de medida</label><select id="x_punit" onchange="pUnitR()">${uOpts(v.unit)}</select></div><div class="fld"><label for="x_psku">Código de producto (opcional)</label><input id="x_psku" value="${esc(v.sku||'')}" autocomplete="off" placeholder="Ej. GRA-001"></div></div>
- <div class="f2"><div class="fld"><label for="x_pcat">Categoría</label><input id="x_pcat" list="x_cats" value="${esc(v.cat||'')}" oninput="const k=$('#x_plote');if(k&&!k.dataset.t)k.checked=/panader|l[aá]cte/i.test(this.value)"><datalist id="x_cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div><div class="fld"><label for="x_pmarca">Marca (opcional)</label><input id="x_pmarca" value="${esc(v.marca||'')}"></div></div>
+ <div class="f2"><div class="fld"><label for="x_pcat">Categoría</label><input id="x_pcat" placeholder="Toque para elegir o escriba una nueva" value="${esc(v.cat||'')}" oninput="const k=$('#x_plote');if(k&&!k.dataset.t)k.checked=/panader|l[aá]cte/i.test(this.value)"></div><div class="fld"><label for="x_pmarca">Marca (opcional)</label><input id="x_pmarca" value="${esc(v.marca||'')}"></div></div>
  <div class="f2"><div class="fld"><label for="x_pprice" id="x_lpr">Precio de venta (IVA incl.)</label><input id="x_pprice" type="number" min="0" step=".01" value="${v.price||''}"></div><div class="fld"><label for="x_pcost" id="x_lco">Costo (sin IVA)</label><input id="x_pcost" type="number" min="0" step=".01" value="${v.cost===''?'':CP.round(v.cost||0,4)}"></div></div>
  <div class="f2"><div class="fld"><label for="x_pmin" id="x_lmin">Mínimo (mientras no haya ventas)</label><input id="x_pmin" type="number" min="0" step="any" value="${v.min}"><small class="mu">${p&&invMM(p).auto?'Ahora se usa el calculado con la venta real: mín '+fq(invMM(p).min)+' / máx '+fq(invMM(p).max)+'.':'Con ventas, el mínimo y el máximo se calculan solos. Avisa en la campana.'}</small></div><div class="fld"><label for="x_pvence">Fecha de vencimiento (opcional)</label><input id="x_pvence" type="date" value="${esc(v.vence||'')}"><small class="mu">Avisa 7 días antes.</small></div></div>
  <div class="f2"><div class="fld"><label for="x_piva">IVA</label><select id="x_piva"><option value="0.13" ${(v.iva??CP.IVA)>0?'selected':''}>Gravado 13%</option><option value="0" ${(v.iva??CP.IVA)>0?'':'selected'}>Exento</option></select></div>${p?'<div></div>':'<div class="fld"><label for="x_pst" id="x_lst">Existencia inicial</label><input id="x_pst" type="number" min="0" value="0"></div>'}</div>
  <label class="chk" style="display:flex;gap:8px;align-items:flex-start;margin:4px 0 10px"><input type="checkbox" id="x_plote" ${lotOn(v)?'checked':''} onchange="this.dataset.t=1" style="width:20px;height:20px;margin-top:2px"><span><b>Controlar por lote y vencimiento (FEFO)</b><br><span class="mu" style="font-size:13px">Se activa solo para panadería y lácteos. La caja vende primero el lote que vence antes.</span></span></label>
  <div class="ac"><button class="b p" onclick="prodGo('${p?p.code:''}')">Guardar producto</button><button class="b" onclick="cl()">Cancelar</button></div>`);
- pimR();pUnitR();bcDraw($('#x_pbc'),v.code);const fb=$('#x_fbx');['dragenter','dragover'].forEach(ev=>fb.addEventListener(ev,e=>{e.preventDefault();fb.classList.add('drag')}));['dragleave','drop'].forEach(ev=>fb.addEventListener(ev,e=>{e.preventDefault();fb.classList.remove('drag')}));fb.addEventListener('drop',e=>pimF({files:e.dataTransfer.files}))}
+ pimR();pUnitR();catDD();bcDraw($('#x_pbc'),v.code);const fb=$('#x_fbx');['dragenter','dragover'].forEach(ev=>fb.addEventListener(ev,e=>{e.preventDefault();fb.classList.add('drag')}));['dragleave','drop'].forEach(ev=>fb.addEventListener(ev,e=>{e.preventDefault();fb.classList.remove('drag')}));fb.addEventListener('drop',e=>pimF({files:e.dataTransfer.files}))}
 function prodGo(c0){const g=k=>$('#x_'+k).value.trim();let code=c0||g('pcode');const name=g('pname'),price=+g('pprice'),cost=+g('pcost')||0,unit=$('#x_punit').value,min=Math.max(0,+g('pmin')||0),cat=g('pcat'),sku=g('psku').toUpperCase(),marca=g('pmarca'),vence=g('pvence'),iva=+$('#x_piva').value,lote=!!($('#x_plote')&&$('#x_plote').checked);
  if(!c0&&!code)code=genCode();
  if(!/^[A-Za-z0-9._-]+$/.test(code))return toast('Código: solo letras, números, punto y guion');if(!name||!(price>0))return toast('Nombre y precio de venta son obligatorios');
@@ -1442,11 +1451,11 @@ function mueGo(id0){const idv=(id0||$('#x_mid').value).trim().toUpperCase(),nom=
 function mueDel(id){const q=trim();if(db.products.some(p=>{const u=ubiOf(p,q);return u&&u.mu==id}))return toast('Primero cambie de lugar los productos de este mueble');db.cfg.muebles=MUE().filter(z=>z.id!=id);blog('inv','Mueble eliminado',id);save();cl();go('ubi')}
 function ubiM(code,mu){if(!ad())return;if(!MUE().length)return toast('Primero cree un mueble');const q=S.uq||trim(),p=code?db.products.find(x=>x.code==code):null,u=(p&&(p.ubis||{})[q])||(p&&ubiOf(p,q))||{mu:mu||MUE()[0].id,ni:1,fr:1,uf:''};S.hl=S.v=='inv'?'inv':'ubi';
  modal(`<h3>Ubicación del producto</h3><p class="mu">Se guarda para <b>${trimTxt(q)}</b>. Los frentes son las filas del producto que se ven de frente en la repisa.</p>
- ${p?`<p><b>${esc(p.name)}</b> <span class="ub">${esc(uN(p.unit))}</span></p>`:`<div class="fld"><label for="x_ubp">Producto</label><input id="x_ubp" list="x_ubpl" placeholder="Escriba o escanee el producto" autocomplete="off"><datalist id="x_ubpl">${db.products.map(z=>`<option value="${esc(z.code)}">${esc(z.name)}</option>`).join('')}</datalist></div>`}
+ ${p?`<p><b>${esc(p.name)}</b> <span class="ub">${esc(uN(p.unit))}</span></p>`:`<div class="fld"><label for="x_ubp">Producto</label><input id="x_ubp" placeholder="Toque para elegir o escriba para buscar"></div>`}
  <div class="f2"><div class="fld"><label for="x_umu">Mueble</label><select id="x_umu">${MUE().map(z=>`<option value="${esc(z.id)}" ${u.mu==z.id?'selected':''}>${esc(z.id+' · '+z.nom)}</option>`).join('')}</select></div><div class="fld"><label for="x_uni">Nivel</label><input id="x_uni" type="number" min="1" max="12" value="${u.ni||1}"><small class="mu">1 = el de abajo.</small></div></div>
  <div class="f2"><div class="fld"><label for="x_ufr">Frentes</label><input id="x_ufr" type="number" min="1" max="50" value="${u.fr||1}"></div><div class="fld"><label for="x_uuf">Unidades por frente</label><input id="x_uuf" type="number" min="0" step="any" value="${u.uf||''}" placeholder="Ej.: 6"><small class="mu">Para saber cuánto cabe en la góndola.</small></div></div>
- <div class="ac"><button class="b p" onclick="ubiGo('${p?p.code:''}')">Guardar ubicación</button>${p&&(p.ubis||{})[q]?`<button class="b" onclick="ubiQuitar('${p.code}')">Quitar de este trimestre</button>`:''}<button class="b" onclick="cl()">Cancelar</button></div>`)}
-function ubiGo(code){const q=S.uq||trim();let p=code?db.products.find(x=>x.code==code):null;if(!p){const v=($('#x_ubp').value||'').trim();p=pfind(v)||db.products.find(x=>x.name.toLowerCase()==v.toLowerCase());if(!p)return toast('Elija un producto de la lista')}
+ <div class="ac"><button class="b p" onclick="ubiGo('${p?p.code:''}')">Guardar ubicación</button>${p&&(p.ubis||{})[q]?`<button class="b" onclick="ubiQuitar('${p.code}')">Quitar de este trimestre</button>`:''}<button class="b" onclick="cl()">Cancelar</button></div>`);if(!p)prodDD('x_ubp')}
+function ubiGo(code){const q=S.uq||trim();let p=code?db.products.find(x=>x.code==code):null;if(!p){const el=$('#x_ubp'),v=(el.value||'').trim();p=(el.dataset.v&&db.products.find(x=>x.code==el.dataset.v))||pfind(v)||db.products.find(x=>x.name.toLowerCase()==v.toLowerCase());if(!p)return toast('Elija un producto de la lista')}
  const mu=$('#x_umu').value,ni=Math.max(1,parseInt($('#x_uni').value)||1),fr=Math.max(1,parseInt($('#x_ufr').value)||1),uf=Math.max(0,+$('#x_uuf').value||0),mx=MUE().find(z=>z.id==mu);
  if(mx&&ni>(mx.niv||1))return toast(`El mueble ${mu} solo tiene ${mx.niv} nivel${mx.niv==1?'':'es'}`);
  p.ubis={...(p.ubis||{}),[q]:{mu,ni,fr,uf}};blog('inv','Ubicación asignada',`${p.name} → ${mu} nivel ${ni}, ${fr} frente(s) · ${trimTxt(q)}`);save();cl();go(S.hl=='inv'?'inv':'ubi')}
@@ -1593,6 +1602,41 @@ async function resCsv(){const c=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'
 function resImp(inp){const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const L=String(rd.result).replace(/^﻿/,'').split(/\r?\n/).filter(x=>x.trim()),sep=(L[0]||'').includes(';')?';':',',sp=l=>{const o=[];let cur='',qq=false;for(const ch of l){if(ch=='"')qq=!qq;else if(ch==sep&&!qq){o.push(cur);cur=''}else cur+=ch}o.push(cur);return o.map(x=>x.trim())},H=sp(L[0]||'').map(x=>x.toLowerCase()),im=H.indexOf('mes'),ie=H.indexOf('utilidad_esperada');
  if(im<0||ie<0)return toast('El archivo debe tener las columnas mes y utilidad_esperada');let n=0;L.slice(1).forEach(l=>{const c=sp(l),mes=c[im],v=String(c[ie]||'').replace(/[$\s]/g,'').replace(',','.');if(/^\d{4}-\d{2}$/.test(mes)&&v!==''&&+v>=0){resSet(mes,Math.round(+v*100)/100);n++}});
  blog('rep','Utilidad esperada importada',n+' meses');save();toast(n?`Se cargó la utilidad esperada de ${n} mes${n==1?'':'es'}`:'No se encontraron montos válidos');go('fug')};rd.readAsText(f)}
+
+/* =================================================================
+   LISTA DESPLEGABLE (reemplaza las sugerencias del teclado del celular)
+   ddInit(id, items, {nuevo, vacio, onPick})  items: [{v, t, s}]
+   ================================================================= */
+function ddInit(id,items,o){o=o||{};const inp=$('#'+id);if(!inp||inp.dataset.dd)return;inp.dataset.dd=1;
+ const w=document.createElement('div');w.className='ddw';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
+ const bt=document.createElement('button');bt.type='button';bt.className='ddb';bt.tabIndex=-1;bt.setAttribute('aria-label','Abrir lista');bt.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';w.appendChild(bt);
+ const ls=document.createElement('div');ls.className='ddl';ls.id=id+'_dd';ls.setAttribute('role','listbox');ls.hidden=true;w.appendChild(ls);
+ inp.setAttribute('role','combobox');inp.setAttribute('aria-autocomplete','list');inp.setAttribute('aria-controls',ls.id);inp.setAttribute('aria-expanded','false');inp.setAttribute('autocomplete','off');inp.setAttribute('autocorrect','off');inp.setAttribute('spellcheck','false');
+ let act=-1,cur=[],all=false;
+ const norm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ function draw(){const q=all?'':norm(inp.value).trim();cur=items.filter(x=>!q||norm(x.t+' '+(x.s||'')+' '+x.v).includes(q)).slice(0,60);
+  const exact=items.some(x=>norm(x.t)==norm(inp.value).trim());
+  let h=cur.map((x,i)=>`<div class="ddo${i==act?' on':''}" role="option" id="${id}_o${i}" aria-selected="${i==act}" data-i="${i}"><b>${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}</div>`).join('');
+  if(o.nuevo&&inp.value.trim()&&!exact)h+=`<div class="ddo ddn" role="option" data-n="1">Usar “${esc(inp.value.trim())}” como nueva</div>`;
+  if(!h)h=`<div class="ddv">${esc(o.vacio||'No hay coincidencias')}</div>`;ls.innerHTML=h}
+ function open(a){all=!!a;act=-1;draw();ls.hidden=false;inp.setAttribute('aria-expanded','true');w.classList.add('op')}
+ function close(){ls.hidden=true;inp.setAttribute('aria-expanded','false');inp.removeAttribute('aria-activedescendant');w.classList.remove('op')}
+ function pick(x){if(x){inp.value=x.t;inp.dataset.v=x.v}else delete inp.dataset.v;close();inp.dispatchEvent(new Event('input',{bubbles:true}));o.onPick&&o.onPick(x||null)}
+ inp.addEventListener('focus',()=>open(true));inp.addEventListener('click',()=>{if(ls.hidden)open(true)});
+ inp.addEventListener('input',e=>{if(e.isTrusted){delete inp.dataset.v;open(false)}});
+ inp.addEventListener('keydown',e=>{if(ls.hidden&&(e.key=='ArrowDown'||e.key=='ArrowUp')){open(true);e.preventDefault();return}if(ls.hidden)return;
+  const n=cur.length;if(e.key=='ArrowDown'){act=Math.min(n-1,act+1);draw();e.preventDefault()}else if(e.key=='ArrowUp'){act=Math.max(0,act-1);draw();e.preventDefault()}
+  else if(e.key=='Enter'){if(act>=0&&cur[act]){pick(cur[act]);e.preventDefault()}else if(n==1){pick(cur[0]);e.preventDefault()}else close()}else if(e.key=='Escape'){close();e.stopPropagation()}else return;
+  const el=$('#'+id+'_o'+act);if(el){el.scrollIntoView({block:'nearest'});inp.setAttribute('aria-activedescendant',el.id)}});
+ ls.addEventListener('pointerdown',e=>e.preventDefault());
+ ls.addEventListener('click',e=>{const d=e.target.closest('.ddo');if(!d)return;if(d.dataset.n){close();inp.dispatchEvent(new Event('input',{bubbles:true}));return}pick(cur[+d.dataset.i])});
+ bt.addEventListener('pointerdown',e=>e.preventDefault());bt.addEventListener('click',()=>{if(ls.hidden){inp.focus();open(true)}else close()});
+ inp.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==inp)close()},120))}
+/* categoría del producto: categorías ya creadas, con cantidad de productos */
+function catDD(){const c={};db.products.forEach(p=>{if(p.cat)c[p.cat]=(c[p.cat]||0)+1});CP.CAT_REGLAS.forEach(r=>{if(!(r[0]in c))c[r[0]]=0});
+ ddInit('x_pcat',Object.keys(c).sort((a,b)=>a.localeCompare(b,'es')).map(k=>({v:k,t:k,s:c[k]?c[k]+' producto'+(c[k]==1?'':'s'):'Sugerida'})),{nuevo:1,vacio:'Escriba para crear una categoría nueva'})}
+/* productos ya creados (por nombre, código, categoría o ubicación) */
+function prodDD(id,filtro){ddInit(id,db.products.filter(filtro||(()=>true)).sort((a,b)=>a.name.localeCompare(b.name,'es')).map(p=>{const u=ubiOf(p,S.uq||trim());return{v:p.code,t:p.name,s:p.code+(p.cat?' · '+p.cat:'')+(u?' · '+u.mu+' nivel '+u.ni:' · sin ubicación')}}),{vacio:'Ningún producto coincide'})}
 
 /* QR encoder: QRCode for JavaScript (c) 2009 Kazuhiko Arase, MIT license; vendored from qrcode-terminal */
 var QRL=(function(){var M={},C={};function R(n){n=n.replace(/^\.\//,"./");if(C[n])return C[n].exports;var m={exports:{}};C[n]=m;M[n](m,m.exports,R);return m.exports}
