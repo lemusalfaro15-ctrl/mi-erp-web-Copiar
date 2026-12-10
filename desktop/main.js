@@ -1,4 +1,4 @@
-/* ERP Minisúper La Esperanza · app de escritorio (Windows)
+/* Súper La Ceiba · ERP · app de escritorio (Windows)
    - Abre el ERP desde un origen propio (erp://app), así los datos del equipo
      (localStorage e IndexedDB) son siempre los mismos, haya o no internet.
    - Con internet carga la versión publicada en Netlify (siempre la última) y la
@@ -12,12 +12,17 @@ const REMOTO = process.env.ERP_URL || 'https://erp-minisuper-la-esperanza.netlif
 const ESPERA_MS = 6000;
 const INCLUIDA = path.join(__dirname, 'app', 'index.html');
 let win = null, fuente = '', ultimaCarga = null;
+const NOMBRE = 'Súper La Ceiba';
+/* Carpeta de datos fija (la de la primera versión), así al cambiar el nombre ningún equipo pierde sus datos ni su sesión de la nube */
+app.setName('Super La Ceiba');
+app.setPath('userData', path.join(app.getPath('appData'), 'ERP Minisuper La Esperanza'));
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'erp', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 
 const guardada = () => path.join(app.getPath('userData'), 'erp-ultima-version.html');
+const sello = t => ((t || '').match(/<meta name="erp-build" content="([^"]+)"/) || [])[1] || '';
 const valida = t => typeof t === 'string' && t.length > 100000 && /<html/i.test(t) && t.includes('ERP');
 
 async function paginaERP() {
@@ -27,9 +32,12 @@ async function paginaERP() {
       if (r.ok) { const t = await r.text(); if (valida(t)) { try { fs.writeFileSync(guardada(), t); } catch (e) { } fuente = 'en línea (Netlify)'; ultimaCarga = new Date(); return t; } }
     } catch (e) { /* sin internet o lento: se usa la copia */ }
   }
-  try { const t = fs.readFileSync(guardada(), 'utf8'); if (valida(t)) { fuente = 'última versión guardada en este equipo (sin conexión)'; return t; } } catch (e) { }
+  /* sin internet: la copia más nueva entre la guardada y la incluida (por la fecha de compilación del ERP) */
+  const inc = fs.readFileSync(INCLUIDA, 'utf8');
+  let gua = null; try { const t = fs.readFileSync(guardada(), 'utf8'); if (valida(t)) gua = t; } catch (e) { }
+  if (gua && sello(gua) > sello(inc)) { fuente = 'última versión guardada en este equipo (sin conexión)'; return gua; }
   fuente = 'copia incluida en la app (sin conexión)';
-  return fs.readFileSync(INCLUIDA, 'utf8');
+  return inc;
 }
 
 function permisos() {
@@ -44,7 +52,7 @@ function menu() {
     { label: 'Ver', submenu: [{ role: 'resetZoom', label: 'Tamaño normal' }, { role: 'zoomIn', label: 'Acercar' }, { role: 'zoomOut', label: 'Alejar' }, { type: 'separator' }, { role: 'togglefullscreen', label: 'Pantalla completa' }] },
     { label: 'Ayuda', submenu: [
       { label: 'Abrir en el navegador', click: () => shell.openExternal(REMOTO) },
-      { label: 'Acerca de', click: () => dialog.showMessageBox(win, { type: 'info', title: 'ERP Minisúper La Esperanza', message: 'ERP Minisúper La Esperanza', detail: `App de escritorio ${app.getVersion()}\nVersión del ERP abierta: ${fuente}${ultimaCarga ? '\nDescargada: ' + ultimaCarga.toLocaleString('es-SV') : ''}\nDatos del equipo: ${app.getPath('userData')}` }) }
+      { label: 'Acerca de', click: () => dialog.showMessageBox(win, { type: 'info', title: NOMBRE, message: NOMBRE + ' · ERP', detail: `App de escritorio ${app.getVersion()}\nVersión del ERP abierta: ${fuente}${ultimaCarga ? '\nDescargada: ' + ultimaCarga.toLocaleString('es-SV') : ''}\nDatos del equipo: ${app.getPath('userData')}` }) }
     ] }
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(t));
@@ -53,11 +61,12 @@ function menu() {
 function ventana() {
   win = new BrowserWindow({
     width: 1366, height: 860, minWidth: 360, minHeight: 560, show: false, backgroundColor: '#f4f6fa',
-    title: 'ERP Minisúper La Esperanza', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true,
+    title: NOMBRE, icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false }
   });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
   win.on('page-title-updated', e => e.preventDefault());
+  if (process.platform === 'win32') app.setAppUserModelId('sv.laesperanza.erp');
   const externo = url => { if (/^(https?:|mailto:|tel:|whatsapp:)/i.test(url)) shell.openExternal(url); };
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (!url || url === 'about:blank' || url.startsWith('erp:') || url.startsWith('blob:')) return { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png') } };

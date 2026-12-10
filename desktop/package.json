@@ -1,9 +1,9 @@
 {
   "name": "erp-minisuper-la-esperanza",
-  "productName": "ERP Minisuper La Esperanza",
-  "version": "1.0.0",
-  "description": "ERP del Minisúper La Esperanza: caja, inventario, compras, personal y dinero",
-  "author": "Minisúper La Esperanza",
+  "productName": "Super La Ceiba",
+  "version": "1.1.0",
+  "description": "ERP de Súper La Ceiba: caja, inventario, compras, personal y dinero",
+  "author": "Súper La Ceiba",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -16,20 +16,35 @@
   },
   "build": {
     "appId": "sv.laesperanza.erp",
-    "productName": "ERP Minisuper La Esperanza",
-    "copyright": "Minisúper La Esperanza",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "icon.png", "app/**"],
-    "win": { "target": ["nsis", "portable"], "icon": "build/icon.ico" },
+    "productName": "Super La Ceiba",
+    "copyright": "Súper La Ceiba",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "icon.png",
+      "app/**"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "ERP La Esperanza",
-      "artifactName": "ERP-Minisuper-Instalador-${version}.exe"
+      "shortcutName": "Súper La Ceiba",
+      "artifactName": "Super-La-Ceiba-Instalador-${version}.exe"
     },
-    "portable": { "artifactName": "ERP-Minisuper-Portable-${version}.exe" }
+    "portable": {
+      "artifactName": "Super-La-Ceiba-Portable-${version}.exe"
+    }
   }
 }

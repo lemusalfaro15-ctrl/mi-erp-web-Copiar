@@ -35,7 +35,7 @@ jobs:
       - name: Guardar los .exe como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: ERP-Minisuper-Windows
+          name: Super-La-Ceiba-Windows
           path: desktop/dist/*.exe
 
       - name: Publicar en Releases
@@ -44,9 +44,9 @@ jobs:
           tag_name: app-${{ github.run_number }}
           name: App de Windows ${{ github.run_number }}
           body: |
-            App de escritorio del ERP Minisúper La Esperanza.
-            - ERP-Minisuper-Instalador: se instala con acceso directo en el escritorio (recomendado).
-            - ERP-Minisuper-Portable: se abre sin instalar.
+            App de escritorio del ERP de Súper La Ceiba.
+            - Super-La-Ceiba-Instalador: se instala con acceso directo en el escritorio (recomendado).
+            - Super-La-Ceiba-Portable: se abre sin instalar.
             Con internet abre siempre la versión más reciente del ERP; sin internet, la última guardada.
           files: desktop/dist/*.exe
           make_latest: true
