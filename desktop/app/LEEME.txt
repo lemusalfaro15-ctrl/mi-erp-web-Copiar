@@ -1,0 +1,1 @@
+La copia del ERP (index.html) se pone aquí al construir la app.

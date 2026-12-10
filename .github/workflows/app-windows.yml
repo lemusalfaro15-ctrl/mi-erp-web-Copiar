@@ -1,0 +1,52 @@
+# Genera la app de Windows (.exe) cada vez que cambia el ERP en main.
+# Resultado: instalador y versión portátil en la pestaña Releases del repositorio.
+name: App de Windows (.exe)
+
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'desktop/**', '.github/workflows/app-windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Poner la versión actual del ERP dentro de la app
+        shell: pwsh
+        run: Copy-Item index.html desktop/app/index.html -Force
+
+      - name: Construir instalador y versión portátil
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win nsis portable --publish never
+
+      - name: Guardar los .exe como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: ERP-Minisuper-Windows
+          path: desktop/dist/*.exe
+
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-${{ github.run_number }}
+          name: App de Windows ${{ github.run_number }}
+          body: |
+            App de escritorio del ERP Minisúper La Esperanza.
+            - ERP-Minisuper-Instalador: se instala con acceso directo en el escritorio (recomendado).
+            - ERP-Minisuper-Portable: se abre sin instalar.
+            Con internet abre siempre la versión más reciente del ERP; sin internet, la última guardada.
+          files: desktop/dist/*.exe
+          make_latest: true
