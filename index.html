@@ -308,6 +308,13 @@ table.libro tr.tot td{font-weight:700;background:var(--bg)}table.libro tr.falta 
 .c2l .mvt{max-width:100%;overflow:auto}.c2l .mvt .tb td,.c2l .mvt .tb th{white-space:normal}
 .c2g>div{min-width:0}
 @media(max-width:1440px){.c2g{grid-template-columns:1fr}.c2side{position:static}}
+/* ===== v9: caja, tarjetas y fiado ===== */
+.k.d3er b{color:var(--er)}
+.nt.d3f{margin:8px 0}.nt.d3f.er{border-left:4px solid var(--er)}
+.nt.d3res.er{border-left:4px solid var(--er);font-size:18px}.nt.d3res.ok{border-left:4px solid var(--ok);font-size:18px}
+.d3ok{border-left:4px solid var(--ok);padding:8px 12px;background:var(--sd);border-radius:0 10px 10px 0;font-size:13.5px}
+svg.d3bars{width:100%;height:auto;display:block}svg.d3bars text{fill:var(--mu);font-size:10px}
+.d3per{margin:6px 0 10px;padding-left:18px;font-size:13px;line-height:1.45}.d3per li{margin:0 0 8px}
 </style></head><body>
 <div id="app"><p style="padding:24px">Cargando el sistema…</p></div><div id="md"></div><div id="ts" role="status" aria-live="polite"></div><div id="print"></div><div id="np" hidden></div><div id="scv"></div><div id="pinv"></div><style id="pg"></style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -351,7 +358,7 @@ function menuT(){document.querySelectorAll('.sb,.bk').forEach(e=>e.classList.tog
 function tg(k,e){S.open[k]=!S.open[k];e.parentElement.classList.toggle('open',!!S.open[k])}
 function go(v){S.page=null;S.sideH=null;S.hl=null;v=v||'home';if(VP[v]&&!can(VP[v])){toast('No tiene permiso para ese módulo');v='home'}S.v=v;S.open=S.open||{caja:1};if(VG[v])S.open[VG[v]]=1;pos()}
 function pos(){let v=S.v||'home';if(VP[v]&&!can(VP[v]))v='home';S.v=v;S.open=S.open||{caja:1};if(VG[v])S.open[VG[v]]=1;const av=S.page&&S.hl?S.hl:(v=='ingN'?'ing':v),nc=db.sales.reduce((a,s)=>a+(s.corr||[]).length,0),low=db.products.filter(p=>p.stock<=p.min).length,rn=(db.roles.find(r=>r.id==S.u.role)||{}).name||'',
-G=[['caja','Caja','store',[['caja','Venta',"go('caja')",'venta'],['held','En espera',"held()",'venta',db.held.length],['corte','Corte de caja',"corte()",'venta'],['cortes','Cortes anteriores',"cortes()",'venta|cortes'],['crM','Correcciones de pago',"crM()",'corr',nc],['cajas','Cajas',"cajas()",'cajas']]],
+G=[['caja','Caja','store',[['caja','Venta',"go('caja')",'venta'],['held','En espera',"held()",'venta',db.held.length],['corte','Corte de caja',"corte()",'venta'],['ret','Retiros y gastos',"dRet()",'venta'],['anu','Anular venta',"dAnu()",'venta'],['cortes','Cortes anteriores',"cortes()",'venta|cortes'],['crM','Correcciones de pago',"crM()",'corr',nc],['cajas','Cajas',"cajas()",'cajas']]],['din','Dinero','cash',[['arq','Arqueos y anulaciones',"go('arq')",'din'],['tar','Tarjetas',"go('tar')",'din'],['fia','Fiado',"go('fia')",'din']]],
 ['doc','Documentos','file',[['docs','Emitidos',"docs()",'docs'],['quotes','Cotizaciones',"quotes()",'cot',db.quotes.length]]],
 ['inv','Inventario','box',[['inv','Productos',"go('inv')",'inv',low],['mov','Movimientos',"go('mov')",'mov'],['ubi','Ubicaciones',"go('ubi')",'inv'],['lot','Lotes y vencimientos',"go('lot')",'inv'],['cont','Conteo físico',"go('cont')",'inv'],['fug','Dashboard de fugas',"go('fug')",'inv|rep']]],
 ['com','Compras','truck',[['ing','Compras e ingresos',"go('ing')",'ing'],['libro','Libro de compras',"go('libro')",'ing|rep'],['conc','Conciliación y pagos',"go('conc')",'prov|rep'],['prov','Proveedores',"go('prov')",'prov']]],
@@ -359,7 +366,7 @@ G=[['caja','Caja','store',[['caja','Venta',"go('caja')",'venta'],['held','En esp
 dn=d=>`<button class="ni ${av==d[0]?'on':''}" onclick="${d[3]}">${ic(d[2])}${d[1]}</button>`,
 BNI=[['home','home','Inicio',"go('home')",''],['caja','store','Caja',"go('caja')",'venta'],['rep','chart','Reportes',"go('rep')",'rep'],['docs','file','Docs',"docs()",'docs'],['inv','box','Stock',"go('inv')",'inv'],['cli','user','Clientes',"go('cli')",'cli'],['usr','shield','Usuarios',"go('usr')",'usr']].filter(x=>!x[4]||can(x[4])).slice(0,4),
 bn=BNI.map(x=>`<button class="bi ${av==x[0]?'on':''}" onclick="${x[3]}">${ic(x[1])}<span>${x[2]}</span></button>`).join('')+`<button class="bi" onclick="menuT()">${ic('list')}<span>Menú</span></button>`,
-V={home:homeV,caja:cajaV,cli:cliV,inv:invV,mov:movV,ing:ingV,ingN:ingNV,prov:provV,usr:usrV,rol:rolV,rep:repV,bit:bitV,libro:libroV,ubi:ubiV,lot:lotV,cont:contV,fug:fugV,imp:impV,conc:concV,pers:persV};
+V={home:homeV,caja:cajaV,cli:cliV,inv:invV,mov:movV,ing:ingV,ingN:ingNV,prov:provV,usr:usrV,rol:rolV,rep:repV,bit:bitV,libro:libroV,ubi:ubiV,lot:lotV,cont:contV,fug:fugV,imp:impV,conc:concV,pers:persV,arq:arqV,tar:tarV,fia:fiaV};
 $('#app').innerHTML=`<aside class="sb"><div class="br"><span class="lo">LE</span><div><b>${esc(db.cfg.nombre)}</b><small>${rn==S.u.name?esc(rn):esc(rn)+' · '+esc(S.u.name)}</small></div></div><nav>${dn(['home','Inicio','home',"go('home')"])}${G.map(g=>`<div class="gp ${S.open[g[0]]?'open':''} ${g[3].some(i=>i[0]&&i[0]==av)?'act':''}"><button class="ni gh" onclick="tg('${g[0]}',this)">${ic(g[2])}${g[1]}<svg class="i chv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="sub">${g[3].map(i=>`<button class="ni ${i[0]&&i[0]==av?'on':''}" onclick="${i[2]}">${i[1]}${i[4]?`<span class="nb">${i[4]}</span>`:''}</button>`).join('')}</div></div>`).join('')}${can('cli')?dn(['cli','Clientes','user',"go('cli')"]):''}${can('rep')?dn(['rep','Reportes','chart',"go('rep')"]):''}${can('cortes')||can('usr')?dn(['bit','Bitácora','list',"go('bit')"]):''}</nav><div class="sf"><button class="ni" onclick="tema()">${ic('theme')}Tema claro / oscuro</button>${S.u.role=='admin'?`<button class="ni" onclick="bkM()">${ic('dl')}Respaldo de datos</button>`:''}<button class="ni" onclick="document.querySelectorAll('.sb,.bk').forEach(e=>e.classList.remove('open'));rsM()">${ic(RS.mode=='tx'?'phone':'qr')}${RS.mode=='tx'?'Este celular es escáner':RS.on?'Escáner con celular (activo)':'Escáner con celular'}</button><button class="ni" onclick="pinM()">${ic('lock')}Cambiar mi PIN</button><button class="ni" onclick="logout()">${ic('out')}Salir</button><div class="syw">${syPill()}</div></div></aside><div class="bk" onclick="menuT()"></div><section class="mn"><div class="tbar"><span class="td mu">${tday()}</span>${syPill()}<div class="uch"><div class="av">${ini(S.u.name)}</div><div><b>${esc(S.u.name)}</b><span class="mu">${esc(rn)}</span></div></div>${rsB()}${bellB()}</div><div class="mh"><div class="av">${ini(S.u.name)}</div><div class="mt"><small>${esc(rn)}</small><b>${esc(S.u.name)}</b></div><button class="b ib" onclick="menuT()" title="Menú" aria-label="Abrir menú">${ic('list')}</button>${rsB()}${bellB()}</div><div class="msy">${syPill()}</div>${S.page?`<div class="pgb"><button class="b" onclick="cl()">${ic('back')}Volver</button></div><div class="pgc">${S.page}</div>`:(V[v]||homeV)()}</section><nav class="bn">${bn}</nav>`;
 if(v=='caja'&&S.sh&&!S.page){const q=$('#q');q.oninput=()=>{S.q=q.value;plist()};q.onkeydown=e=>{if(e.key=='Enter')scan(q.value.trim())};plist();cartR();if(innerWidth>820)q.focus()}
 if(v=='ingN'&&!S.page){S.iq='';iplist();ingR();$('#iq').focus()}}
@@ -368,10 +375,10 @@ const PERMS=[['venta','Caja','Realizar ventas y manejar su propio turno y corte'
 const rname=id=>(db.roles.find(r=>r.id==id)||{}).name||id;
 function homeV(){const u=S.u,hr=new Date().getHours(),sal=hr<12?'Buenos días':hr<19?'Buenas tardes':'Buenas noches',all=can('cortes'),dk=d=>d.toLocaleDateString('sv-SE'),own=s=>all||s.u==u.id,
 days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return d}),
-tot7=days.map(d=>r2(db.sales.filter(s=>own(s)&&dk(new Date(s.t))==dk(d)).reduce((a,s)=>a+s.total,0))),
-hoy=db.sales.filter(s=>own(s)&&dk(new Date(s.t))==dk(new Date())),cash=r2(hoy.reduce((a,s)=>a+s.pay.cash,0)),card=r2(hoy.reduce((a,s)=>a+s.pay.card,0)),
+tot7=days.map(d=>r2(db.sales.filter(s=>!s.anul&&own(s)&&dk(new Date(s.t))==dk(d)).reduce((a,s)=>a+s.total,0))),
+hoy=db.sales.filter(s=>!s.anul&&own(s)&&dk(new Date(s.t))==dk(new Date())),cash=r2(hoy.reduce((a,s)=>a+s.pay.cash,0)),card=r2(hoy.reduce((a,s)=>a+s.pay.card,0)),
 showC=can('venta')||can('cortes'),mx=Math.max(...tot7,1),pts=tot7.map((v,i)=>[+((i+.5)*100/7).toFixed(2),+(54-(v/mx)*44).toFixed(2)]);let dp='M'+pts[0].join(',');for(let i=1;i<7;i++){const a=pts[i-1],b=pts[i],c=+((a[0]+b[0])/2).toFixed(2);dp+=`C${c},${a[1]} ${c},${b[1]} ${b[0]},${b[1]}`}
-const CT=[[showC,'COBROS',[['Efectivo','+ '+m(cash)],['Tarjeta','+ '+m(card)]]],[can('venta'),'TURNO',[['Caja',S.sh?S.sh.reg:'Sin abrir'],['Efectivo esperado',S.sh?m(sums().ex):'—']]],[can('inv'),'STOCK',[['Stock bajo o agotado',db.products.filter(p=>p.stock<=p.min).length],['Valor del inventario',m(db.products.reduce((a,p)=>a+p.stock*p.cost,0))]]],[can('cli'),'CRÉDITO FISCAL',[['Clientes',cli().length],['CCF emitidos',db.docs.filter(d=>d.type=='03').length]]],[can('usr'),'ACCESO',[['Usuarios activos',db.users.filter(x=>x.on!==false).length],['Roles',db.roles.length]]]].filter(x=>x[0]).slice(0,3),
+const CT=[[showC,'COBROS',[['Efectivo','+ '+m(cash)],['Tarjeta','+ '+m(card)]]],[can('venta'),'TURNO',[['Caja',S.sh?S.sh.reg:'Sin abrir'],['Efectivo esperado',S.sh?(can('cortes')||can('din')?m(sums().ex):'Se muestra al contar'):'—']]],[can('inv'),'STOCK',[['Stock bajo o agotado',db.products.filter(p=>p.stock<=p.min).length],['Valor del inventario',m(db.products.reduce((a,p)=>a+p.stock*p.cost,0))]]],[can('cli'),'CRÉDITO FISCAL',[['Clientes',cli().length],['CCF emitidos',db.docs.filter(d=>d.type=='03').length]]],[can('usr'),'ACCESO',[['Usuarios activos',db.users.filter(x=>x.on!==false).length],['Roles',db.roles.length]]]].filter(x=>x[0]).slice(0,3),
 T=[['venta','store','Caja',S.sh?'Vender, cobrar y cerrar turno':'Abrir turno y vender',"go('caja')"],['docs','file','Documentos','Facturas, créditos fiscales y notas',"docs()"],['cot','file','Cotizaciones','Pedidos por cotizar',"quotes()"],['inv','box','Inventario','Productos y existencias',"go('inv')"],['mov','swap','Movimientos','Entradas y salidas',"go('mov')"],['ing','truck','Ingresos','Compras a proveedores',"go('ing')"],['prov','truck','Proveedores','Directorio y compras',"go('prov')"],['rep','chart','Reportes','Libros del IVA y descargas',"go('rep')"],['cli','user','Clientes','Reporte de crédito fiscal',"go('cli')"],['usr','shield','Usuarios y permisos','Quién accede a qué',"go('usr')"]].filter(t=>can(t[0])),
 tiles=CT.map((c,i)=>`<div class="ct ${i?'':'hi'}"><div class="tag">${c[1]}</div><div class="cr">${c[2].map(r=>`<div><small>${r[0]}</small><b>${r[1]}</b></div>`).join('')}</div></div>`).join('');
 return`<div class="hd"><div><h1>${sal}, ${esc(u.name.split(' ')[0])}</h1><p class="mu">${esc(rname(u.role))} · ${new Date().toLocaleDateString('es-SV',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div></div>${liveCard()}${u.role=='admin'&&u.pin=='1234'?`<div class="nt"><span>Está usando el PIN predeterminado del administrador. Cámbielo antes de usar el sistema.</span><button class="b p" onclick="pinM()">Cambiar PIN</button></div>`:''}<div class="hg">${showC?`<div class="cc"><small class="mu">${all?'Ventas de hoy':'Mis ventas de hoy'}</small><div class="big2">${m(tot7[6])}</div><p class="mu" style="margin:0 0 8px">${hoy.length} venta${hoy.length==1?'':'s'} · últimos 7 días</p><div class="cwrap"><svg class="cv" viewBox="0 0 100 60" preserveAspectRatio="none"><path class="cf" d="${dp}L${pts[6][0]},60L${pts[0][0]},60Z"/><path class="cl2" d="${dp}"/></svg><i class="cd" style="left:${pts[6][0]}%;top:${(pts[6][1]/60*100).toFixed(1)}%"></i></div><div class="cx">${days.map((d,i)=>`<span class="${i==6?'on':''}">${d.toLocaleDateString('es-SV',{weekday:'short'}).replace('.','').slice(0,3)}</span>`).join('')}</div></div>`:''}${tiles?`<div class="cs">${tiles}</div>`:''}</div><div class="ph2"><b>Sus módulos</b></div><div class="tiles">${T.map(t=>`<button class="tile" onclick="${t[4]}">${ic(t[1])}<b>${t[2]}</b><span>${t[3]}</span></button>`).join('')}</div>`}
@@ -391,8 +398,8 @@ const dkey=iso=>new Date(iso).toLocaleDateString('sv-SE'),mo=n=>r2(n);
 function repDocs(types){const[a,b]=repR();return db.docs.filter(o=>types.includes(o.type)&&o.d.identificacion.fecEmi>=a&&o.d.identificacion.fecEmi<=b)}
 function repD(id){const[a,b]=repR(),inD=d=>d>=a&&d<=b,seq=o=>+o.control.split('-')[3],cj=o=>o.control.split('-')[2];let cols,rows=[],title=(repList.find(x=>x[0]==id)||[])[1];
 if(id=='ventas'){cols=[['N.º venta','n'],['Fecha','t'],['Hora','t'],['Caja','t'],['Cajero','t'],['Líneas','i'],['Subtotal sin IVA','m'],['IVA 13%','m'],['Descuento','m'],['Total','m'],['Efectivo','m'],['Tarjeta','m'],['Documento','t'],['Pago corregido','t']];
-rows=db.sales.filter(s=>inD(dkey(s.t))).map(s=>{const d=db.docs.find(o=>o.saleId==s.id&&['01','03','14'].includes(o.type)),t=new Date(s.t);return[s.id,dkey(s.t),t.toTimeString().slice(0,5),s.reg,s.un,s.lines.length,s.sub,s.iva,s.disc||0,s.total,s.pay.cash,s.pay.card,d?d.control:'—',s.corr?'Sí':'No']})}
-else if(id=='productos'){cols=[['Código','t'],['Producto','t'],['Unidades','i'],['Ventas (IVA incl.)','m']];const A={};db.sales.filter(s=>inD(dkey(s.t))).forEach(s=>s.lines.forEach(l=>{const g=A[l.code]=A[l.code]||{c:l.code,n:l.name,q:0,t:0};g.q+=l.qty;g.t+=l.qty*l.price}));rows=Object.values(A).sort((x,y)=>y.t-x.t).map(g=>[g.c,g.n,g.q,mo(g.t)])}
+rows=db.sales.filter(s=>!s.anul&&inD(dkey(s.t))).map(s=>{const d=db.docs.find(o=>o.saleId==s.id&&['01','03','14'].includes(o.type)),t=new Date(s.t);return[s.id,dkey(s.t),t.toTimeString().slice(0,5),s.reg,s.un,s.lines.length,s.sub,s.iva,s.disc||0,s.total,s.pay.cash,s.pay.card,d?d.control:'—',s.corr?'Sí':'No']})}
+else if(id=='productos'){cols=[['Código','t'],['Producto','t'],['Unidades','i'],['Ventas (IVA incl.)','m']];const A={};db.sales.filter(s=>!s.anul&&inD(dkey(s.t))).forEach(s=>s.lines.forEach(l=>{const g=A[l.code]=A[l.code]||{c:l.code,n:l.name,q:0,t:0};g.q+=l.qty;g.t+=l.qty*l.price}));rows=Object.values(A).sort((x,y)=>y.t-x.t).map(g=>[g.c,g.n,g.q,mo(g.t)])}
 else if(id=='consumidores'){cols=[['Fecha','t'],['Caja','t'],['Documento del','t'],['Documento al','t'],['N.º de documentos','i'],['Ventas exentas','m'],['Ventas no sujetas','m'],['Ventas gravadas locales (IVA incl.)','m'],['Exportaciones','m'],['Total ventas','m'],['IVA incluido (13%)','m']];
 const G={};repDocs(['01']).forEach(o=>{const f=o.d.identificacion.fecEmi,k=f+'|'+cj(o),g=G[k]=G[k]||{f,c:cj(o),n:0,lo:o,hi:o,gr:0,t:0,iva:0},r=o.d.resumen;g.n++;if(seq(o)<seq(g.lo))g.lo=o;if(seq(o)>seq(g.hi))g.hi=o;g.gr+=r.subTotal;g.t+=r.totalPagar;g.iva+=r.totalIva||0});
 rows=Object.values(G).sort((x,y)=>(x.f+x.c).localeCompare(y.f+y.c)).map(g=>[g.f,g.c,g.lo.control,g.hi.control,g.n,0,0,mo(g.gr),0,mo(g.t),mo(g.iva)])}
@@ -404,7 +411,7 @@ X=repDocs(['14']).map(o=>{const r=o.d.resumen,R=o.d.sujetoExcluido;return[o.d.id
 else if(id=='cortes'){cols=[['Cierre','t'],['Caja','t'],['Cajero','t'],['Efectivo inicial','m'],['Ventas','m'],['Efectivo esperado','m'],['Efectivo contado','m'],['Diferencia','m'],['Correcciones','i']];
 rows=db.shifts.filter(h=>h.close&&inD(dkey(h.close))).map(h=>{const z=sums(h),u=db.users.find(c=>c.id==h.u);return[new Date(h.close).toLocaleString('es-SV'),h.reg,u?u.name:'',h.cash0,z.t,z.ex,h.counted,mo(h.counted-z.ex),z.cr]})}
 const tot=rows.length?cols.map((c,i)=>i==0?'TOTAL':(c[1]=='m'||c[1]=='i')?mo(rows.reduce((s,r)=>s+(+r[i]||0),0)):''):null;return{id,title,cols,rows,tot}}
-function ivaS(){const[a,b]=repR(),c=repDocs(['01']).reduce((s,o)=>s+(o.d.resumen.totalIva||0),0),k=repDocs(['03','06']).reduce((s,o)=>s+o.d.resumen.tributos[0].valor,0),n=repDocs(['05']).reduce((s,o)=>s+o.d.resumen.tributos[0].valor,0),deb=mo(c+k-n),cre=mo(db.purchases.filter(p=>p.fecha>=a&&p.fecha<=b&&!p.anulada&&!(p.fiscal&&p.fiscal.tipoDoc=='01')).reduce((s,p)=>s+p.iva,0)),vt=mo(db.sales.filter(s=>dkey(s.t)>=a&&dkey(s.t)<=b).reduce((s,x)=>s+x.total,0));return{deb,cre,vt,pag:mo(deb-cre)}}
+function ivaS(){const[a,b]=repR(),c=repDocs(['01']).reduce((s,o)=>s+(o.d.resumen.totalIva||0),0),k=repDocs(['03','06']).reduce((s,o)=>s+o.d.resumen.tributos[0].valor,0),n=repDocs(['05']).reduce((s,o)=>s+o.d.resumen.tributos[0].valor,0),deb=mo(c+k-n),cre=mo(db.purchases.filter(p=>p.fecha>=a&&p.fecha<=b&&!p.anulada&&!(p.fiscal&&p.fiscal.tipoDoc=='01')).reduce((s,p)=>s+p.iva,0)),vt=mo(db.sales.filter(s=>!s.anul&&dkey(s.t)>=a&&dkey(s.t)<=b).reduce((s,x)=>s+x.total,0));return{deb,cre,vt,pag:mo(deb-cre)}}
 function repMeta(r){const[a,b]=repR();return[db.cfg.nombre,'NIT '+db.cfg.nit+' · NRC '+db.cfg.nrc,r.title,'Período: '+a+' a '+b,LEY,'Generado: '+new Date().toLocaleString('es-SV')+' por '+S.u.name]}
 function repCsv(r){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',cell=(v,t)=>typeof v=='number'?(t=='m'?v.toFixed(2):String(v)):q(v),line=a=>a.map((v,i)=>cell(v,r.cols[i][1])).join(',');return'﻿'+[...repMeta(r).map(q),'',r.cols.map(c=>q(c[0])).join(','),...r.rows.map(line),...(r.tot?[line(r.tot)]:[])].join('\r\n')}
 function xlsxU8(r){const enc=new TextEncoder(),M=repMeta(r),X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',x=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,''),
@@ -524,7 +531,7 @@ function syPill(){const t={on:['En vivo','ok'],ro:['Solo lectura','wr'],conn:['C
 function syUi(){document.querySelectorAll('.syp').forEach(e=>{e.outerHTML=syPill()})}
 function liveCard(){
  if(!can('cortes'))return'';
- const dk=d=>d.toLocaleDateString('sv-SE'),td=dk(new Date()),h=db.sales.filter(s=>dk(new Date(s.t))==td),g={};
+ const dk=d=>d.toLocaleDateString('sv-SE'),td=dk(new Date()),h=db.sales.filter(s=>!s.anul&&dk(new Date(s.t))==td),g={};
  h.forEach(s=>{const k=s.un||('Usuario '+s.u),o=g[k]=g[k]||{n:0,t:0,l:''};o.n++;o.t+=s.total;if(s.t>o.l)o.l=s.t});
  const rows=Object.entries(g).sort((a,b)=>b[1].t-a[1].t),tt=r2(h.reduce((a,s)=>a+s.total,0)),hm=t=>new Date(t).toLocaleTimeString('es-SV',{hour:'2-digit',minute:'2-digit'});
  return`<div class="lv"><div class="lvh"><div><small>Ventas de hoy · todos los cajeros</small><b>${h.length} ${h.length==1?'venta':'ventas'} · ${m(tt)}</b></div>${syPill()}</div>${rows.length?`<table class="tb">${rows.map(([k,o])=>`<tr><td>${esc(k)}<td class="mu">${o.n} ${o.n==1?'venta':'ventas'} · última ${hm(o.l)}<td style="text-align:right"><b>${m(r2(o.t))}</b></tr>`).join('')}</table>`:'<p class="mu" style="margin:8px 0 0">Aún no hay ventas hoy.</p>'}</div>`
@@ -945,7 +952,7 @@ const SBDB={
   delete:async()=>{await sbReq('POST','erp_docs?on_conflict=col,id',{col:c,id,data:{},deleted:true},{Prefer:'resolution=merge-duplicates,return=minimal'});SB.cache[p]={s:'{}',del:true}}}}};
 
 /* ---------- inicio limpio: la primera vez que un equipo se conecta ---------- */
-function sbWipe(){SYC.forEach(c=>{db[c]=[]});db.held=[];db.products=[];db.suppliers=[];db.n={};db._cv=0;
+function sbWipe(){SYC.forEach(c=>{db[c]=[]});db.held=[];db.products=[];db.suppliers=[];db.n={sale:0,doc:0,shift:0,move:0,purchase:0,quote:0,sup:0,user:Math.max(0,...(db.users||[]).map(u=>+u.id||0))};/* v9: antes db.n={} y el siguiente id salía NaN */db._cv=0;
  (db.regs||[]).forEach(g=>{g.seq={}});db.notifs=[];db.logs=[];db.celim=[];saveL()}
 async function sbGetDb(){if(!sbOk())return null;
  try{await sbLoad()}catch(e){if(e.code=='denied'){sbLost();return null}}
@@ -982,6 +989,25 @@ async function sbGo(id,after){const e=($('#sb_e'+id).value||'').trim(),p=$('#sb_
  box.appendChild(d);return r}}
 async function sbOut(){try{await fetch(SBU+'/auth/v1/logout',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+(SB.sess&&SB.sess.access_token)}})}catch(e){}
  SB.sess=null;sbSave();SB.loaded=0;SB.cache={};SB.since=0;clearTimeout(SB.tm);syStop();SY.st='na';syUi();toast('Equipo desconectado de la nube. Los datos de este equipo se conservan.');cl();pos()}
+
+/* ---------- v9: reparación de ids perdidos (registros creados con db.n vacío: id NaN, guardado como null) ----------
+   Determinista (mismo resultado en todos los equipos): ordena por fecha y uid, asigna max+1..., y vuelve a enlazar
+   venta→turno (misma caja y hora dentro del turno), documento→venta (hora más cercana) y movimiento→venta. No borra ni cambia montos. */
+function sbRepair(){
+ const bad=v=>!(typeof v=='number'&&isFinite(v));let ch=0;
+ Object.entries(SYN).forEach(([c,n])=>{const a=db[c]||[];if(!a.some(r=>bad(r.id)))return;
+  let mx=Math.max(0,...a.filter(r=>!bad(r.id)).map(r=>r.id));
+  a.filter(r=>bad(r.id)).sort((x,y)=>String(x.t||x.open||'').localeCompare(String(y.t||y.open||''))||String(x.uid||'').localeCompare(String(y.uid||''))).forEach(r=>{r.id=++mx;r._fix=1;ch=1});
+  db.n[n]=Math.max(db.n[n]||0,mx)});
+ Object.keys(db.n||{}).forEach(k=>{if(bad(db.n[k]))db.n[k]=0});
+ (db.sales||[]).forEach(s=>{if(!bad(s.sh)&&db.shifts.some(h=>h.id===s.sh))return;const t=Date.parse(s.t),h=db.shifts.find(h=>h.reg==s.reg&&Date.parse(h.open)<=t&&(!h.close||t<=Date.parse(h.close)+1000));if(h){s.sh=h.id;ch=1}});
+ const used=new Set((db.docs||[]).filter(d=>!bad(d.saleId)).map(d=>d.saleId));
+ (db.docs||[]).filter(d=>bad(d.saleId)).forEach(d=>{const t=Date.parse(d.t);let best=null,bd=6e4;(db.sales||[]).forEach(s=>{if(used.has(s.id))return;const x=Math.abs(Date.parse(s.t)-t);if(x<bd){bd=x;best=s}});if(best){d.saleId=best.id;used.add(best.id);ch=1}});
+ (db.moves||[]).filter(m=>m.type=='venta'&&/#NaN|#null|#undefined/.test(m.ref||'')).forEach(m=>{const t=Date.parse(m.t);let s=null,bd=5000;(db.sales||[]).forEach(x=>{const d=Math.abs(Date.parse(x.t)-t);if(d<bd&&(x.lines||[]).some(l=>l.code==m.code)){bd=d;s=x}});if(s){m.ref='Venta #'+s.id;ch=1}});
+ if(S.sh&&bad(S.sh.id)){const h=db.shifts.find(h=>h.uid&&h.uid===S.sh.uid);if(h)S.sh=h}
+ if(ch){try{blog('adm','Reparación de registros','Se asignaron números a ventas, turnos, documentos o movimientos que se guardaron sin número y se volvieron a enlazar.')}catch(e){}save()}
+ return ch}
+setInterval(()=>{try{if(S.u)sbRepair()}catch(e){console.error('sbRepair',e)}},8000);
 
 /* ================================================================
    SINCRONIZACIÓN RESISTENTE + BITÁCORA DE ACTIVIDAD (v3.1)
@@ -2592,7 +2618,7 @@ G.impV = () => {
   setTimeout(nubeSync, 50);
   return `<div class="hd"><div><h1>Importar datos</h1><p class="mu">Importador CSV compartido: valida cada archivo, lo carga en el orden correcto y deja una bitácora de cada error. Lo usan los tres módulos (ventas y caja, inventario, compras y personal).</p></div><div class="ha"><button class="b" onclick="c2Bit()">${ic('dl')}Bitácora (CSV)</button></div></div>
   <div class="c2g"><div>
-   <label class="drop c2drop" id="c2_drop"><span class="ic2">${ic('upl')}</span><span><b>Arrastre aquí los CSV o toque para elegirlos</b><small>Puede elegir varios a la vez. Cada archivo se reconoce por su nombre y se carga en el orden correcto.</small></span><input type="file" id="c2_file" accept=".csv,text/csv" multiple onchange="c2Files(this)"></label>
+   <label class="drop c2drop" id="c2_drop"><span class="ic2">${ic('upl')}</span><span><b>Arrastre aquí los CSV (o el ZIP del caso) o toque para elegirlos</b><small>Puede elegir varios a la vez. Cada archivo se reconoce por su nombre y se carga en el orden correcto.</small></span><input type="file" id="c2_file" accept=".csv,text/csv,.zip,application/zip" multiple onchange="c2Files(this)"></label>
    <div class="c2modo" role="radiogroup" aria-label="Modo de carga"><label><input type="radio" name="c2m" value="validar" ${modoImp === 'validar' ? 'checked' : ''} onchange="c2Modo(this.value)"> Validar sin cargar</label><label><input type="radio" name="c2m" value="importar" ${modoImp === 'importar' ? 'checked' : ''} onchange="c2Modo(this.value)"> Importar</label><label><input type="checkbox" ${incluirDiarias ? 'checked' : ''} onchange="c2Diarias(this.checked)"> Incluir ventas diarias por producto (≈90 mil filas)</label></div>
    <div id="c2_prog" hidden><span class="fbar"><i style="width:0%"></i></span><small class="mu" id="c2_progt"></small></div>
    <div id="c2_res"></div>
@@ -2891,6 +2917,532 @@ FUGAS.registrar({ id: 'personal', titulo: 'Personal', autor: 'Compras y personal
     <button class="b" onclick="go('pers')">Ver personal y planilla</button>` };
 } });
 FUGAS.espacios = Math.max(0, (FUGAS.espacios || 3) - 2);
+})();
+
+/* =====================================================================
+   ERP v9 · Caja, tarjetas y fiado (módulo "Dinero" del equipo, integrado)
+   Origen: 02probar-erp-dinero.html (S2 v2.0). Se conservan sus cálculos
+   (cajaA, tarjA, agePair, fiadoA) y sus reglas. Cambios de integración:
+   - Los datos del caso se leen del importador compartido (ERP.datos), no de un
+     importador propio.
+   - Arqueos, retiros, anulaciones, lotes y fiado se guardan como colecciones
+     del ERP y se sincronizan entre equipos (antes: solo en el navegador).
+   - Las autorizaciones usan la ventana de PIN existente (pinAsk) y exigen que
+     autorice otra persona.
+   - El fiado es también una forma de pago en la caja, con límite y bloqueo.
+   - Sus paneles se registran en el Dashboard de fugas (Caja, Tarjetas, Fiado).
+   - Cada cifra calculada por las personas (esperado, diferencia, neto esperado,
+     antigüedad) se recalcula y se compara: el panel dice quién se equivocó.
+   ===================================================================== */
+(function () {
+'use strict';
+const G = window, Q = s => document.querySelector(s),
+  N = (v, d = 2) => Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }),
+  M = v => (v < 0 ? '-' : '') + '$' + N(Math.abs(v)),
+  E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+  R2 = n => Math.round((n + 1e-9) * 100) / 100,
+  MES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+  sum = (a, f) => a.reduce((t, x) => t + (f ? f(x) : x), 0),
+  today = () => new Date().toLocaleDateString('sv-SE'),
+  dloc = iso => new Date(iso).toLocaleDateString('sv-SE'),
+  pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0,
+  grp = (a, f) => { const o = {}; a.forEach(x => { const k = f(x); (o[k] = o[k] || []).push(x); }); return o; };
+
+/* ---------------- registro en el ERP ---------------- */
+const COLS = ['arqueos', 'retiros', 'anulaciones', 'lotes', 'fiado', 'fiado_cli'];
+COLS.forEach(c => { if (!SYC.includes(c)) SYC.push(c); if (!Array.isArray(db[c])) db[c] = []; });
+if (!PERMS.some(p => p[0] === 'din')) PERMS.push(['din', 'Dinero', 'Ver arqueos, anulaciones, conciliación de tarjetas, fiado y las fugas de dinero']);
+Object.assign(VG, { arq: 'din', tar: 'din', fia: 'din' });
+Object.assign(VP, { arq: 'din', tar: 'din' });
+Object.assign(NT, { caja: ['Caja', 'w', 'alert', 1], tarjetas: ['Tarjetas', 'w', 'alert', 1], fiado: ['Fiado', 'w', 'alert', 1] });
+Object.assign(PA, { cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>' });
+const DEF = { fondo: 100, limAut: 20, toler: 1, limDif: 5, tasa: 0.031, diasDep: 2, limCred: 300, bloq: 60 };
+const CF = () => { db.cfg.s2 = Object.assign({}, DEF, db.cfg.s2 || {}); return db.cfg.s2; };
+function migRoles() {
+  if (db.cfg.s2mig) return;
+  ['encargada', 'contador'].forEach(id => { const r = db.roles.find(x => x.id === id); if (r && !r.perms.includes('din')) r.perms.push('din'); });
+  db.cfg.s2mig = 1;
+}
+const nid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const turno = h => new Date(h.open).getHours() < 14 ? 'AM' : 'PM',
+  cajaN = reg => 'Caja ' + (parseInt(String(reg).slice(-2), 10) || 1),
+  addBD = (d, n) => { const x = new Date(d + 'T12:00:00'); while (n > 0) { x.setDate(x.getDate() + 1); if (x.getDay() % 6) n--; } return x.toLocaleDateString('sv-SE'); };
+/* autorización con la ventana de PIN existente; debe autorizar otra persona */
+async function autorizar(titulo, texto) {
+  const r = await pinAsk({ titulo, texto, ok: 'Autorizar' });
+  if (!r) return null;
+  if (S.u && r.u.id === S.u.id) { toast('Debe autorizar otra persona, no quien hace la operación'); return null; }
+  return r.u;
+}
+
+/* ---------------- datos del caso (importador compartido) ---------------- */
+const T4 = ['cierres_caja', 'liquidacion_tarjetas', 'cxc_movimientos', 'cxc_antiguedad_mensual'];
+const D = {}; let CARGA = null;
+async function load(force) {
+  if (CARGA && !force) return CARGA;
+  CARGA = (async () => {
+    if (!G.ERP) { await new Promise(r => document.addEventListener('erp:listo', r, { once: true })); }
+    const est = ERP.estadoCarga();
+    for (const t of T4) D[t] = est[t] && est[t].filas > 0 ? await ERP.datos(t) : [];
+    REV = null;
+  })();
+  return CARGA;
+}
+document.addEventListener('erp:listo', () => { ERP.on('importado', () => { load(true).then(() => { if (['fug', 'arq', 'tar', 'fia'].includes(S.v) && !S.page) go(S.v); }); }); load(); });
+
+/* ---------------- cálculos del equipo (sin cambios) ---------------- */
+function cajaA(rows) {
+  const loss = -sum(rows, r => r.diferencia), T = { turnos: rows.length, tf: rows.filter(r => r.resultado == 'Faltante').length, fal: sum(rows, r => r.diferencia < 0 ? -r.diferencia : 0), sob: sum(rows, r => r.diferencia > 0 ? r.diferencia : 0), loss,
+    an: sum(rows, r => r.anulaciones_cantidad), anM: sum(rows, r => r.anulaciones_monto), ret: sum(rows, r => r.retiros_y_gastos_registrados), efe: sum(rows, r => r.ventas_efectivo) };
+  const mon = MES.map((_, i) => -sum(rows.filter(r => r.mes == i + 1), r => r.diferencia));
+  const cm = grp(rows, r => r.caja + '|' + r.turno), mat = Object.keys(cm).sort().map(k => { const g = cm[k], [caja, turno] = k.split('|'); return { caja, turno, n: g.length, nf: g.filter(r => r.resultado == 'Faltante').length, loss: -sum(g, r => r.diferencia) }; });
+  const hot = mat.slice().sort((a, b) => b.loss - a.loss)[0];
+  const cj = grp(rows, r => r.cajero), cajeros = Object.keys(cj).map(c => { const g = cj[c], h = g.filter(r => hot && r.caja == hot.caja && r.turno == hot.turno), o = g.filter(r => !(hot && r.caja == hot.caja && r.turno == hot.turno));
+    return { c, n: g.length, loss: -sum(g, r => r.diferencia), nf: g.filter(r => r.resultado == 'Faltante').length, an: sum(g, r => r.anulaciones_cantidad), anM: sum(g, r => r.anulaciones_monto), efe: sum(g, r => r.ventas_efectivo), nh: h.length, lh: -sum(h, r => r.diferencia), no: o.length, lo: -sum(o, r => r.diferencia) }; }).sort((a, b) => b.loss - a.loss);
+  cajeros.forEach(c => { c.anP = pct(c.anM, c.efe); });
+  const F = [];
+  if (hot && loss > 0 && hot.loss / loss > .35) F.push({ er: 1, t: `El ${Math.round(hot.loss / loss * 100)} % del faltante neto (${M(hot.loss)} de ${M(loss)}) está en ${hot.caja}, turno ${hot.turno}. Es ${Math.round(hot.n / rows.length * 100)} % de los turnos, pero casi todo el dinero que falta.` });
+  const gente = cajeros.filter(c => c.nh >= 15 && c.lh > 50 && c.lo / Math.max(c.no, 1) < 1);
+  if (gente.length >= 2) F.push({ er: 0, t: `${gente.map(c => c.c).join(', ')} tienen faltantes en ${hot.caja} ${hot.turno} y casi ninguno en sus otros turnos (menos de $1 por turno). Cuando cambia la persona el problema se queda en el mismo turno: es de proceso (relevo, fondo y retiros), no de personas.` });
+  const med = cajeros.map(c => c.anP).sort((a, b) => a - b)[Math.floor(cajeros.length / 2)] || 0;
+  cajeros.filter(c => c.anP > 2 && c.anP > 3 * med && c.n > 20).forEach(c => F.push({ er: 1, t: `${c.c} anula ${c.anP} % de su efectivo (${c.an} anulaciones, ${M(c.anM)}); la mediana del equipo es ${med} %. Desde la v9 cada anulación pide el PIN de otra persona y queda quién autorizó.` }));
+  cajeros.filter(c => c.no > 20 && c.lo / c.no > 3).forEach(c => F.push({ er: 1, t: `${c.c} también pierde fuera del turno crítico: ${M(c.lo)} en ${c.no} turnos (${M(c.lo / c.no)} por turno). Eso sí apunta a una persona y conviene revisarlo con arqueo en cada turno.` }));
+  if (T.ret > 0) F.push({ er: 0, t: `Solo ${M(T.ret)} de retiros y gastos quedaron registrados. Un retiro que no se registra aparece después como faltante: desde la v9 se registran en Caja › Retiros y gastos.` });
+  return { T, mon, mat, hot, cajeros, F, med };
+}
+function tarjA(rows) {
+  const mon = MES.map((_, i) => { const g = rows.filter(r => r.mes == i + 1), sd = g.filter(r => r.estado == 'Sin depósito'), cc = g.filter(r => r.estado == 'Contracargo');
+    return { mes: i + 1, n: g.length, vend: sum(g, r => r.ventas_tarjeta_sistema), term: sum(g, r => r.total_lote_terminal), esp: sum(g, r => r.neto_esperado), dep: sum(g, r => r.deposito_recibido), dif: sum(g, r => r.diferencia), com: sum(g, r => r.comision), sd: sd.length, sdM: -sum(sd, r => r.diferencia), cc: cc.length, ccM: -sum(cc, r => r.diferencia), tasa: g.length ? Math.max(...g.map(r => r.tasa_comision)) : 0 }; });
+  const T = { n: rows.length, vend: sum(mon, x => x.vend), term: sum(mon, x => x.term), esp: sum(mon, x => x.esp), dep: sum(mon, x => x.dep), dif: sum(mon, x => x.dif), com: sum(mon, x => x.com), sd: sum(mon, x => x.sd), sdM: sum(mon, x => x.sdM), cc: sum(mon, x => x.cc), ccM: sum(mon, x => x.ccM) };
+  const tasas = rows.map(r => r.tasa_comision), base = tasas.length ? Math.min(...tasas) : 0, sub = rows.filter(r => r.tasa_comision > base + 1e-9), extra = sum(sub, r => (r.tasa_comision - base) * r.ventas_tarjeta_sistema), since = sub.length ? Math.min(...sub.map(r => r.mes)) : 0;
+  const noc = rows.filter(r => Math.abs(r.total_lote_terminal - r.ventas_tarjeta_sistema) > .005), probs = rows.filter(r => r.estado != 'Depositado').sort((a, b) => a.fecha_venta < b.fecha_venta ? -1 : 1);
+  const F = [];
+  if (rows.length) F.push({ er: 1, t: `Con tarjeta se vendieron ${M(T.vend)}; el banco debía depositar ${M(T.esp)} (después de comisión e IVA) y depositó ${M(T.dep)}. Faltan ${M(-T.dif)}.` });
+  if (T.sd) F.push({ er: 1, t: `${T.sd} ${T.sd == 1 ? 'lote nunca fue depositado' : 'lotes nunca fueron depositados'} (${M(T.sdM)}) y hubo ${T.cc} contracargos (${M(T.ccM)}). Nadie comparaba el lote contra el depósito: "si llegó dinero, está bien".` });
+  if (since) F.push({ er: 1, t: `La tasa de comisión subió de ${N(base * 100, 1)} % a ${N(Math.max(...tasas) * 100, 1)} % desde ${MES[since - 1]} (sin IVA). Costo extra: ${M(extra)} sin IVA, ${M(extra * 1.13)} con IVA.` });
+  if (noc.length) F.push({ er: 0, t: `En ${noc.length} lotes el total de la terminal no coincide con lo que registró el sistema (diferencia neta ${M(sum(noc, r => r.total_lote_terminal - r.ventas_tarjeta_sistema))}).` });
+  return { mon, T, F, probs, extra, base, since, noc };
+}
+function agePair(movs, asof) { /* antigüedad por cliente, abonos aplicados a lo más viejo (FIFO) */
+  const by = grp(movs.filter(x => x.fecha <= asof && !x.anul), x => x.cliente), out = {}, A = new Date(asof + 'T12:00:00');
+  Object.keys(by).forEach(c => { const g = by[c].slice().sort((a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0), vs = g.filter(x => x.tipo == 'Venta a crédito').map(x => ({ f: x.fecha, m: x.monto })); let ab = Math.abs(sum(g.filter(x => x.tipo != 'Venta a crédito'), x => x.monto));
+    vs.forEach(v => { const t = Math.min(v.m, ab); v.m -= t; ab -= t; });
+    const b = [0, 0, 0, 0]; let max = 0; vs.forEach(v => { if (v.m <= .004) return; const d = Math.round((A - new Date(v.f + 'T12:00:00')) / 864e5); b[d <= 30 ? 0 : d <= 60 ? 1 : d <= 90 ? 2 : 3] += v.m; max = Math.max(max, d); });
+    out[c] = { b, saldo: sum(b), max, ab }; });
+  return out;
+}
+
+/* ---------------- revisión de las cifras de las personas ---------------- */
+const finMes = (y, m) => new Date(y, m, 0).toLocaleDateString('sv-SE');
+let REV = null;
+function revisar() {
+  if (REV) return REV;
+  const tol = CF().toler, E1 = [], E2 = [], E3 = [];
+  const caja = (D.cierres_caja || []).map(r => {
+    const esp = R2(r.fondo_inicial + r.ventas_efectivo - r.retiros_y_gastos_registrados), dif = R2(r.efectivo_contado - esp), o = { ...r, efectivo_esperado: esp, diferencia: dif, resultado: Math.abs(dif) <= tol ? 'Cuadra' : dif < 0 ? 'Faltante' : 'Sobrante', _pd: r.diferencia };
+    if (Math.abs(r.efectivo_esperado - esp) > .02) E1.push({ fila: `${r.fecha} ${r.turno} ${r.caja}`, mes: r.mes, campo: 'efectivo_esperado', persona: r.efectivo_esperado, erp: esp, quien: `Persona que hizo el cierre (${r.cajero}): sumó mal el efectivo esperado`, efecto: R2(r.diferencia - dif) });
+    else if (Math.abs(r.diferencia - dif) > .02) E1.push({ fila: `${r.fecha} ${r.turno} ${r.caja}`, mes: r.mes, campo: 'diferencia', persona: r.diferencia, erp: dif, quien: `Persona que hizo el cierre (${r.cajero}): la diferencia no es contado − esperado${Math.abs(r.diferencia + dif) < .02 ? ' (signo invertido)' : ''}`, efecto: R2(r.diferencia - dif) });
+    return o;
+  });
+  const tar = (D.liquidacion_tarjetas || []).map(r => {
+    const base = r.total_lote_terminal || r.ventas_tarjeta_sistema, com = R2(base * r.tasa_comision), iva = R2(com * .13), neto = R2(base - com - iva), dif = R2(r.deposito_recibido - neto), o = { ...r, comision: com, iva_comision: iva, neto_esperado: neto, diferencia: dif };
+    if (Math.abs(r.neto_esperado - neto) > .02) E2.push({ fila: `${r.fecha_venta} ${r.lote}`, mes: r.mes, campo: 'neto_esperado', persona: r.neto_esperado, erp: neto, quien: Math.abs(r.neto_esperado - R2(base - R2(base * (r.tasa_comision - .005)) - R2(R2(base * (r.tasa_comision - .005)) * .13))) < .03 ? `Persona que concilió: usó la tasa anterior (${N((r.tasa_comision - .005) * 100, 1)} %) en vez de ${N(r.tasa_comision * 100, 1)} %` : 'Persona que concilió: el neto esperado no es terminal − comisión − IVA', efecto: R2(r.diferencia - dif) });
+    else if (Math.abs(r.diferencia - dif) > .02) E2.push({ fila: `${r.fecha_venta} ${r.lote}`, mes: r.mes, campo: 'diferencia', persona: r.diferencia, erp: dif, quien: 'Persona que concilió: la diferencia no es depósito − neto esperado', efecto: R2(r.diferencia - dif) });
+    return o;
+  });
+  const mov = D.cxc_movimientos || [], ant = D.cxc_antiguedad_mensual || [], y = +((mov.reduce((a, x) => x.fecha > a ? x.fecha : a, '') || String((D.cierres_caja[0] || {}).fecha || today())).slice(0, 4));
+  const B = r => [r['0_30_dias'], r['31_60_dias'], r['61_90_dias'], r['mas_de_90_dias']];
+  const agC = {}, antR = [];
+  for (let m = 1; m <= 12; m++) agC[m] = mov.length ? agePair(mov, finMes(y, m)) : {};
+  ant.forEach(r => {
+    const a = (agC[r.mes] || {})[r.cliente], bs = a ? a.b.map(R2) : B(r), sb = R2(sum(B(r)));
+    antR.push({ ...r, '0_30_dias': bs[0], '31_60_dias': bs[1], '61_90_dias': bs[2], 'mas_de_90_dias': bs[3], saldo_total: R2(sum(bs)) });
+    if (a && B(r).some((v, k) => Math.abs(v - bs[k]) > .02)) E3.push({ fila: `${MES[r.mes - 1]} · ${r.cliente}`, mes: r.mes, campo: 'tramos', persona: B(r).map(v => N(v)).join(' / '), erp: bs.map(v => N(v)).join(' / '), quien: Math.abs(sb - R2(sum(bs))) < .02 ? 'Persona que hizo la antigüedad: aplicó los abonos a lo más nuevo y no a lo más viejo' : 'Persona que hizo la antigüedad: tramos mal calculados', efecto: 0 });
+    if (Math.abs(r.saldo_total - sb) > .02) E3.push({ fila: `${MES[r.mes - 1]} · ${r.cliente}`, mes: r.mes, campo: 'saldo_total', persona: r.saldo_total, erp: sb, quien: 'Persona que hizo la antigüedad: el saldo no es la suma de los tramos', efecto: R2(r.saldo_total - sb) });
+  });
+  REV = { caja, tar, antR, y, E: { caja: E1, tarjetas: E2, fiado: E3 } };
+  return REV;
+}
+
+/* ---------------- operación: caja ---------------- */
+const retSum = id => R2(sum(db.retiros.filter(r => r.sh == id && !r.anul), r => r.monto));
+const abSum = id => R2(sum(db.fiado.filter(f => f.sh == id && f.tipo == 'Abono' && !f.anul), f => -f.monto));
+const _sums = G.sums;
+G.sums = function (h) {
+  const z = _sums.apply(this, arguments); h = h || S.sh; if (!h) return z;
+  const ss = db.sales.filter(s => s.sh == h.id), an = ss.filter(s => s.anul), r = retSum(h.id), ab = abSum(h.id);
+  an.forEach(s => { z.c = R2(z.c - s.pay.cash); z.k = R2(z.k - s.pay.card); z.n--; z.ex = R2(z.ex - s.pay.cash); });
+  z.fi = R2(sum(ss.filter(s => !s.anul && s.pay.m == 'fiado'), s => s.total));
+  z.t = R2(z.c + z.k); z.ex = R2(z.ex - r + ab); z.ret = r; z.ab = ab; z.an = an.length; z.anM = R2(sum(an, s => s.total)); return z;
+};
+const _corteH = G.corteH;
+G.corteH = function (h) {
+  let t = _corteH.apply(this, arguments);
+  try { const z = G.sums(h), ins = [];
+    if (z.ret) ins.push(`<div class="f"><span>Retiros y gastos</span><span>-${M(z.ret)}</span></div>`);
+    if (z.ab) ins.push(`<div class="f"><span>Abonos de fiado en efectivo</span><span>+${M(z.ab)}</span></div>`);
+    if (z.an) ins.push(`<div class="f"><span>Ventas anuladas (${z.an})</span><span>${M(z.anM)}</span></div>`);
+    if (z.fi) ins.push(`<div class="f"><span>Ventas al fiado</span><span>${M(z.fi)}</span></div>`);
+    const a = db.arqueos.find(x => x.sh == h.id); if (a && a.aut) ins.push(`<div class="f"><span>Diferencia autorizada por</span><span>${E(a.aut)}</span></div>`);
+    if (ins.length) t = t.replace('<div class="f"><span>Esperado', ins.join('') + '<div class="f"><span>Esperado');
+  } catch (e) { }
+  return t;
+};
+const _openV = G.openV, _doOpen = G.doOpen;
+G.openV = function () {
+  let h = _openV.apply(this, arguments);
+  try { const f = CF().fondo, lib = cn('din'); h = h.replace(/<input([^>]*?)id="x_c"([^>]*?)>/, (x, a, b) => { const at = (a + b).replace(/value="[^"]*"/, '').replace(/readonly/, ''); return `<input${at} id="x_c" value="${f}" ${lib ? '' : 'readonly'}>`; });
+    h = h.replace(/(<input[^>]*id="x_c"[^>]*>)/, `$1<small class="mu">Fondo inicial fijo: ${M(f)}. Lo que sobre de un turno se lleva a la caja fuerte.</small>`); } catch (e) { }
+  return h;
+};
+G.doOpen = function () { const e = Q('#x_c'), f = CF().fondo; if (e && f && !cn('din') && +e.value !== f) { e.value = f; return toast('El fondo inicial es fijo: ' + M(f)); } return _doOpen.apply(this, arguments); };
+
+/* arqueo ciego: reemplaza el corte (el cajero cuenta antes de ver lo esperado) */
+const DEN = [['b100', 'Billete de $100', 100], ['b50', 'Billete de $50', 50], ['b20', 'Billete de $20', 20], ['b10', 'Billete de $10', 10], ['b5', 'Billete de $5', 5], ['b1', 'Billete de $1', 1], ['m1', 'Moneda de $1', 1], ['m50', 'Moneda de 50¢', .5], ['m25', 'Moneda de 25¢', .25], ['m10', 'Moneda de 10¢', .1], ['m5', 'Moneda de 5¢', .05], ['m1c', 'Moneda de 1¢', .01]];
+let CN = {}, CNT = 0;
+const cnTot = () => R2(sum(DEN, d => (+CN[d[0]] || 0) * d[2]));
+G.corte = function () {
+  if (!S.sh) return toast('No tiene un turno abierto'); S.hl = 'corte'; const f = CF().fondo;
+  modal(`<h3>Arqueo de caja · ${E(S.sh.reg)}</h3><p class="mu">Cuente el efectivo de la gaveta. <b>Por seguridad el sistema no muestra cuánto debería haber</b> hasta que confirme el conteo.</p>
+  <div class="mvt"><table class="tb"><tr><th>Denominación<th style="width:120px">Cantidad<th style="text-align:right">Subtotal</tr>${DEN.map(d => `<tr><td>${d[1]}<td><input type="number" min="0" step="1" inputmode="numeric" aria-label="Cantidad de ${d[1]}" style="width:96px" value="${CN[d[0]] || ''}" oninput="dCn('${d[0]}',this.value)"><td style="text-align:right" id="d3_s_${d[0]}">${M((+CN[d[0]] || 0) * d[2])}</tr>`).join('')}</table></div>
+  <p style="font-size:20px;margin:10px 0">Total contado: <b id="d3_tc">${M(cnTot())}</b></p>
+  <div class="fld"><label for="d3_man">¿Ya tiene el total? Escríbalo aquí (reemplaza el conteo por denominación)</label><input id="d3_man" type="number" step=".01" min="0" value="${CN.man || ''}" oninput="dCnMan(this.value)"></div>
+  <p class="mu">Fondo fijo del turno siguiente: ${M(f)}. Lo que pase de eso se lleva a la caja fuerte.</p>
+  <div class="ac"><button class="b p" onclick="dArq1()">Confirmar conteo</button><button class="b" onclick="cl()">Volver</button></div>`);
+};
+G.dCn = (k, v) => { CN[k] = v; const d = DEN.find(x => x[0] == k), e = Q('#d3_s_' + k); if (e) e.textContent = M((+v || 0) * d[2]); const t = Q('#d3_tc'); if (t) t.textContent = M(cnTot()); };
+G.dCnMan = v => { CN.man = v; };
+G.dArq1 = () => {
+  const man = CN.man !== undefined && CN.man !== '' ? +CN.man : null, c = man != null ? R2(man) : cnTot();
+  if (!(c >= 0) || (man == null && !c && !Object.values(CN).some(v => +v > 0))) return toast('Cuente el efectivo o escriba el total');
+  CNT = c; S.hl = 'corte'; const z = G.sums(), dif = R2(c - z.ex), cf = CF(), ab = Math.abs(dif), est = ab <= cf.toler ? 'Cuadra' : dif < 0 ? 'Faltante' : 'Sobrante', need = ab > cf.limDif, expl = ab > cf.toler;
+  modal(`<h3>Resultado del arqueo · ${E(S.sh.reg)}</h3>
+  <table class="tb"><tr><td>Efectivo inicial<td style="text-align:right">${M(S.sh.cash0)}</tr><tr><td>Ventas en efectivo (${z.n} ventas)<td style="text-align:right">${M(z.c)}</tr>${z.cr ? `<tr><td>Correcciones de pago autorizadas (${z.cr})<td style="text-align:right">${z.aj < 0 ? '-' : '+'}${M(Math.abs(z.aj))}</tr>` : ''}${z.an ? `<tr><td>Ventas anuladas con autorización (${z.an})<td style="text-align:right" class="mu">ya descontadas (${M(z.anM)})</tr>` : ''}${z.ab ? `<tr><td>Abonos de fiado en efectivo<td style="text-align:right">+${M(z.ab)}</tr>` : ''}<tr><td>Retiros y gastos registrados<td style="text-align:right">-${M(z.ret || 0)}</tr>${z.fi ? `<tr><td class="mu">Ventas al fiado (no entran a la gaveta)<td style="text-align:right" class="mu">${M(z.fi)}</tr>` : ''}<tr><td><b>Efectivo esperado</b><td style="text-align:right"><b>${M(z.ex)}</b></tr><tr><td><b>Efectivo contado</b><td style="text-align:right"><b>${M(c)}</b></tr></table>
+  <p class="nt d3res ${est == 'Cuadra' ? 'ok' : 'er'}"><span><b>${est}</b>${est == 'Cuadra' ? '' : ': ' + M(ab)}</span></p>
+  ${expl ? `<div class="fld"><label for="d3_ex">Explique la diferencia (obligatorio)</label><textarea id="d3_ex" rows="2" placeholder="Qué pasó, qué revisó"></textarea></div>` : ''}
+  ${need ? `<p class="mu">La diferencia pasa de ${M(cf.limDif)}: al cerrar se pedirá el PIN de la encargada o administración.</p>` : ''}
+  <p class="mu">Llevar a caja fuerte: <b>${M(Math.max(0, R2(c - cf.fondo)))}</b>. Dejar en gaveta: ${M(Math.min(c, cf.fondo))}.</p>
+  <input type="hidden" id="x_ct" value="${c}">
+  <div class="ac"><button class="b p" onclick="dArq2(${expl ? 1 : 0},${need ? 1 : 0})">Cerrar turno</button><button class="b" onclick="corte()">Volver a contar</button></div>`);
+};
+G.dArq2 = async (expl, need) => {
+  if (S.cart && S.cart.length) return toast('Hay una venta en curso: cóbrela, póngala en espera o cancélela');
+  const h = S.sh, c = CNT, z = G.sums(), dif = R2(c - z.ex); let ex = '', au = null;
+  if (expl) { ex = (Q('#d3_ex') || {}).value || ''; if (ex.trim().length < 5) return toast('Escriba la explicación de la diferencia'); }
+  if (need) { au = await autorizar('Autorizar cierre con diferencia', `Diferencia de ${M(dif)} en ${h.reg}. Explicación: ${ex.trim()}`); if (!au) return; }
+  const cf = CF(), rec = { id: nid(), sh: h.id, reg: h.reg, caja: cajaN(h.reg), turno: turno(h), u: S.u.id, un: S.u.name, t: new Date().toISOString(), fondo: h.cash0, exp: z.ex, cnt: c, dif, den: Object.assign({}, CN), expl: ex.trim(), aut: au ? au.name : '', ret: z.ret || 0, ab: z.ab || 0, efe: z.c, an: z.an || 0, anM: z.anM || 0, tk: z.n, fi: z.fi || 0 };
+  const q = Q('#x_ct'); if (!q) document.body.insertAdjacentHTML('beforeend', `<input type="hidden" id="x_ct" value="${c}">`); else q.value = c;
+  db.arqueos.push(rec); CN = {};
+  cerrar();
+  if (!h.close) { db.arqueos.pop(); return; }
+  h.arq = rec.id;
+  const res = Math.abs(dif) <= cf.toler ? 'cuadra' : (dif < 0 ? 'faltante ' : 'sobrante ') + M(Math.abs(dif));
+  blog('caj', 'Arqueo ciego', `${rec.caja} ${rec.turno} · esperado ${M(rec.exp)} · contado ${M(c)} · ${res}${au ? ' · autorizó ' + au.name : ''}`);
+  if (Math.abs(dif) > cf.limDif) nadd('caja', `${rec.caja} ${rec.turno} (${rec.un}): ${dif < 0 ? 'faltante' : 'sobrante'} de ${M(Math.abs(dif))} en el arqueo. Autorizó ${rec.aut}. Explicación: ${rec.expl}`, '');
+  save();
+};
+
+/* retiros y gastos */
+G.dRet = () => {
+  const sh = S.sh, cf = CF(); S.hl = 'ret'; const mine = sh ? db.retiros.filter(r => r.sh == sh.id) : [], all = cn('din|cortes') ? db.retiros.slice(-100).reverse() : null;
+  const row = r => `<tr class="${r.anul ? 'mu' : ''}"><td>${new Date(r.t).toLocaleString('es-SV')}<td>${E(r.reg)}<td>${E(r.un)}<td>${E(r.tipo)}<td>${E(r.concepto)}${r.doc ? ' · ' + E(r.doc) : ''}<td style="text-align:right">${r.anul ? '<s>' + M(r.monto) + '</s>' : M(r.monto)}<td>${E(r.aut || '—')}<td>${r.anul ? 'anulado por ' + E(r.anul.by) : (sh && r.sh == sh.id ? `<button class="b" onclick="dRetAn('${r.id}')">Anular</button>` : '')}</tr>`;
+  modal(`<h3>Retiros y gastos de caja</h3><p class="mu">Todo dinero que sale de la gaveta se registra aquí, no en el cuaderno. Se descuenta del efectivo esperado del arqueo. Sobre ${M(cf.limAut)}, o si es pago a proveedor, pide el PIN de la encargada.</p>
+  ${sh ? `<div class="kp kp1"><div class="k"><small>Efectivo esperado ahora</small><b>${cn('din|cortes') ? M(G.sums().ex) : 'Se muestra al contar'}</b></div><div class="k"><small>Retirado en este turno</small><b>${M(retSum(sh.id))}</b></div></div>
+  <div class="f2"><div class="fld"><label for="d3_rt">Tipo</label><select id="d3_rt"><option>Retiro a caja fuerte</option><option>Gasto menor</option><option>Pago a proveedor en efectivo</option><option>Otro</option></select></div>
+  <div class="fld"><label for="d3_rm">Monto</label><input id="d3_rm" type="number" step=".01" min="0" inputmode="decimal"></div></div>
+  <div class="f2"><div class="fld"><label for="d3_rc">Concepto o proveedor</label><input id="d3_rc" maxlength="80"></div>
+  <div class="fld"><label for="d3_rd">N.º de comprobante (si lo hay)</label><input id="d3_rd" maxlength="30"></div></div>
+  <div class="ac"><button class="b p" onclick="dRetG()">Registrar salida de efectivo</button><button class="b" onclick="cl()">Cerrar</button></div>` : '<p class="nt"><span>Abra un turno para registrar retiros y gastos.</span></p>'}
+  ${mine.length ? `<h4>De este turno</h4><div class="mvt"><table class="tb"><tr><th>Fecha<th>Caja<th>Cajero<th>Tipo<th>Detalle<th>Monto<th>Autorizó<th></tr>${mine.slice().reverse().map(row).join('')}</table></div>` : sh ? '<p class="mu">Sin movimientos en este turno.</p>' : ''}
+  ${all ? `<h4>Todos los cajeros (últimos 100)</h4><div class="mvt"><table class="tb"><tr><th>Fecha<th>Caja<th>Cajero<th>Tipo<th>Detalle<th>Monto<th>Autorizó<th></tr>${all.map(row).join('') || '<tr><td colspan="8" class="mu">Sin registros</tr>'}</table></div>` : ''}`);
+};
+G.dRetG = async () => {
+  const sh = S.sh, cf = CF(); if (!sh) return; const tipo = Q('#d3_rt').value, mo = R2(+Q('#d3_rm').value), con = Q('#d3_rc').value.trim(), doc = Q('#d3_rd').value.trim();
+  if (!(mo > 0)) return toast('Ingrese el monto'); if (con.length < 3) return toast('Escriba el concepto o proveedor');
+  if (mo > G.sums().ex) return toast('No hay tanto efectivo en la gaveta');
+  let au = null; if (mo > cf.limAut || /proveedor/i.test(tipo)) { au = await autorizar('Autorizar salida de efectivo', `${tipo}: ${con} por ${M(mo)}`); if (!au) return; }
+  db.retiros.push({ id: nid(), sh: sh.id, reg: sh.reg, t: new Date().toISOString(), u: S.u.id, un: S.u.name, tipo, monto: mo, concepto: con, doc, aut: au ? au.name : '' });
+  blog('caj', 'Retiro o gasto de caja', `${sh.reg} · ${tipo} · ${con} · ${M(mo)}${au ? ' · autorizó ' + au.name : ''}`);
+  save(); toast('Registrado: ' + M(mo)); G.dRet();
+};
+G.dRetAn = async id => {
+  const r = db.retiros.find(x => x.id == id); if (!r) return;
+  const au = await autorizar('Anular retiro o gasto', `${r.tipo} · ${r.concepto} · ${M(r.monto)}`); if (!au) return;
+  r.anul = { by: au.name, t: new Date().toISOString() }; blog('caj', 'Retiro anulado', `${r.concepto} · ${M(r.monto)} · autorizó ${au.name}`); save(); G.dRet();
+};
+
+/* anulaciones de venta con autorización */
+G.dAnu = () => {
+  S.hl = 'anu'; const din = cn('din|cortes'), lim = Date.now() - 2 * 864e5;
+  const L = db.sales.filter(x => !x.anul && (din ? new Date(x.t).getTime() > lim : (S.sh && x.sh == S.sh.id))).slice(-60).reverse(), mine = S.sh ? db.anulaciones.filter(a => a.sh == S.sh.id).length : 0;
+  modal(`<h3>Anular una venta</h3><p class="mu">Solo con el PIN de otra persona autorizada. Queda quién la pidió, quién la autorizó y el motivo. La mercadería vuelve al inventario y el efectivo esperado se corrige.</p>
+  ${mine >= 3 ? `<p class="nt er"><span>Este turno lleva ${mine} anulaciones. Revisión del gerente recomendada.</span></p>` : ''}
+  ${L.length ? `<div class="fld"><label for="d3_av">Venta</label><select id="d3_av">${L.map(x => `<option value="${x.id}">#${x.id} · ${new Date(x.t).toLocaleString('es-SV')} · ${E(x.un || '')} · ${M(x.total)} · ${E(x.pay.m)}</option>`).join('')}</select></div>
+  <div class="f2"><div class="fld"><label for="d3_am">Motivo</label><select id="d3_am"><option>Error de digitación</option><option>Cliente desistió</option><option>Producto devuelto</option><option>Cobro duplicado</option><option>Otro</option></select></div>
+  <div class="fld"><label for="d3_ad">Detalle (obligatorio)</label><input id="d3_ad" maxlength="100"></div></div>
+  <div class="ac"><button class="b p" onclick="dAnuG()">Anular venta</button><button class="b" onclick="cl()">Cerrar</button></div>` : '<p class="mu">No hay ventas para anular.</p>'}
+  ${din ? `<h4>Anulaciones registradas</h4><div class="mvt"><table class="tb"><tr><th>Fecha<th>Venta<th>Cajero<th>Monto<th>Motivo<th>Autorizó</tr>${db.anulaciones.slice(-100).reverse().map(a => `<tr><td>${new Date(a.t).toLocaleString('es-SV')}<td>#${a.sale}<td>${E(a.un)}<td>${M(a.monto)}<td>${E(a.motivo)}: ${E(a.det)}<td>${E(a.aut)}</tr>`).join('') || '<tr><td colspan="6" class="mu">Sin anulaciones</tr>'}</table></div>` : ''}`);
+};
+G.dAnuG = async () => {
+  const id = +Q('#d3_av').value, x = db.sales.find(v => v.id == id), det = Q('#d3_ad').value.trim(), motivo = Q('#d3_am').value;
+  if (!x || x.anul) return; if (det.length < 4) return toast('Escriba el detalle de la anulación');
+  const au = await autorizar('Autorizar anulación', `Venta #${x.id} de ${x.un || ''} por ${M(x.total)} · ${motivo}: ${det}`); if (!au) return;
+  const t = new Date().toISOString();
+  x.anul = { t, by: au.id, byName: au.name, u: S.u.name, motivo, det };
+  (x.lines || []).forEach(l => { const p = db.products.find(q => q.code == l.code); if (p) { p.stock += l.qty; try { mv(p, 'anulación', l.qty, 'Anulación venta #' + x.id, motivo); } catch (e) { } } });
+  (db.docs || []).filter(d => d.saleId == x.id).forEach(d => { d.anulado = { t, motivo, pendiente: 'invalidación ante Hacienda' }; });
+  db.fiado.filter(f => f.sale == x.id).forEach(f => { f.anul = { t, by: au.name }; });
+  db.anulaciones.push({ id: nid(), sale: x.id, sh: x.sh, u: x.u, un: x.un || '', monto: x.total, cash: x.pay.cash, t, motivo, det, aut: au.name, by: S.u.name });
+  blog('caj', 'Venta anulada', `#${x.id} · ${M(x.total)} · ${motivo}: ${det} · pidió ${S.u.name} · autorizó ${au.name}`);
+  const n = x.sh ? db.anulaciones.filter(a => a.sh == x.sh).length : 0;
+  if (n >= 3) nadd('caja', `${x.reg}: ${n} anulaciones en el mismo turno (${x.un}). Revise el turno.`, '');
+  save(); toast('Venta #' + id + ' anulada'); G.dAnu();
+};
+
+/* ---------------- operación: fiado en la caja ---------------- */
+const fiCli = () => [...new Set([...db.fiado_cli.map(c => c.cliente), ...db.fiado.map(f => f.cliente)])].sort((a, b) => a.localeCompare(b));
+const fiLim = c => { const r = db.fiado_cli.find(x => x.cliente === c); return r && r.lim > 0 ? r.lim : CF().limCred; };
+const fiEst = c => { const a = agePair(db.fiado, today())[c] || { b: [0, 0, 0, 0], saldo: 0, max: 0 }, cf = CF(), lim = fiLim(c); return { a, lim, mora: a.max > cf.bloq, est: a.max > cf.bloq ? 'Bloqueado' : a.max > 30 ? 'Vencido' : a.saldo > .004 ? 'Al día' : 'Sin saldo' }; };
+const _pay = G.pay, _pm = G.pm, _pv = G.pv, _done = G.done, _tk = G.tk;
+G.pay = function () {
+  const r = _pay.apply(this, arguments);
+  try {
+    const seg = Q('.seg'); if (seg && !seg.querySelector('[data-fi]')) seg.insertAdjacentHTML('beforeend', `<button class="b" data-fi="1" onclick="pm('fiado',this)">Fiado</button>`);
+    const fp = Q('#x_fp'); if (fp && !Q('#x_ff')) fp.insertAdjacentHTML('beforebegin', `<div id="x_ff" style="display:none"><div class="fld"><label for="x_fcl">Cliente de fiado</label><select id="x_fcl" onchange="dFiInfo()"><option value="">Elija el cliente…</option>${fiCli().map(c => `<option>${E(c)}</option>`).join('')}</select></div><p id="x_fin" class="mu" style="margin:0 0 8px">${fiCli().length ? '' : 'No hay clientes de fiado. La encargada los registra en Dinero › Fiado.'}</p></div>`);
+  } catch (e) { console.error(e); }
+  return r;
+};
+G.pm = function (x, b) {
+  const r = _pm.apply(this, arguments), fi = x === 'fiado', ff = Q('#x_ff'), vb = Q('#x_vb'), fp = Q('#x_fp');
+  if (ff) ff.style.display = fi ? 'block' : 'none'; if (vb) vb.style.display = fi ? 'none' : ''; if (fi && fp) fp.style.display = 'none';
+  if (fi) G.dFiInfo(); return r;
+};
+G.dFiInfo = () => {
+  const c = (Q('#x_fcl') || {}).value, el = Q('#x_fin'); if (!el) return;
+  if (!c) { el.textContent = fiCli().length ? 'Elija el cliente que se lleva al fiado.' : 'No hay clientes de fiado. La encargada los registra en Dinero › Fiado.'; G.pu(); return; }
+  const e = fiEst(c), t = tot().total, pasa = e.a.saldo + t > e.lim + .004;
+  el.innerHTML = `Saldo ${M(e.a.saldo)} · límite ${M(e.lim)} · <b>${e.est}</b>${e.mora ? ` · <b style="color:var(--er)">tiene saldo con más de ${CF().bloq} días: venta bloqueada</b>` : pasa ? ` · <b style="color:var(--er)">con esta venta (${M(t)}) supera el límite</b>` : ''}${e.mora || pasa ? '. Solo se puede vender con el PIN de la encargada.' : ''}`;
+  G.pu();
+};
+G.pv = function () {
+  if (S.pm !== 'fiado') return _pv.apply(this, arguments);
+  const c = (Q('#x_fcl') || {}).value; return { M: 'fiado', card: 0, due: 0, paid: 0, change: 0, ok: !!c };
+};
+G.done = async function () {
+  if (S.pm !== 'fiado') return _done.apply(this, arguments);
+  const c = (Q('#x_fcl') || {}).value; if (!c) return toast('Elija el cliente de fiado');
+  const e = fiEst(c), t = tot().total, why = e.mora ? `tiene saldo con más de ${CF().bloq} días` : e.a.saldo + t > e.lim + .004 ? `supera el límite de ${M(e.lim)}` : '';
+  let au = null;
+  if (why) { au = await autorizar('Venta al fiado bloqueada', `${c} ${why} (saldo ${M(e.a.saldo)}, venta ${M(t)}). Solo la encargada puede autorizar la excepción.`); if (!au) return; }
+  const n0 = db.sales.length; S.fiCli = c;
+  _done.apply(this, arguments);
+  const s = db.sales[db.sales.length - 1];
+  if (db.sales.length > n0 && s.pay.m === 'fiado') {
+    s.cli = c; s.pay.fiado = s.total;
+    db.fiado.push({ id: nid(), fecha: dloc(s.t), cliente: c, tipo: 'Venta a crédito', monto: s.total, ref: 'Venta #' + s.id, sale: s.id, sh: s.sh, aut: au ? au.name : '', por: S.u.name });
+    if (au) { blog('caj', 'Fiado con excepción', `${c}: ${why}. Venta #${s.id} por ${M(s.total)} · autorizó ${au.name}`); nadd('fiado', `${c} compró al fiado ${M(s.total)} con excepción (${why}). Autorizó ${au.name}.`, ''); }
+    save();
+  }
+  S.fiCli = null;
+};
+G.tk = function (s, d) {
+  let h = _tk.apply(this, arguments);
+  if (s && s.pay && s.pay.m === 'fiado') { const c = s.cli || S.fiCli || ''; h = h.replace(/<div class="f"><span>Pago \(fiado\)<\/span><span><\/span><\/div>/, `<div class="f"><span>Pago (fiado)</span><span></span></div><div>Fiado a: ${E(c)}</div><div>Firma: ____________________</div>`); }
+  return h;
+};
+
+/* ---------------- páginas: Arqueos, Tarjetas, Fiado ---------------- */
+const kpi = (l, v, s, er) => `<div class="k ${er ? 'd3er' : ''}"><small>${E(l)}</small><b>${v}</b>${s ? `<span class="mu" style="font-size:12px;display:block">${s}</span>` : ''}</div>`;
+const fin = a => a.map(f => `<p class="nt d3f ${f.er ? 'er' : ''}"><span>${E(f.t)}</span></p>`).join('');
+const hd = (t, s, btn) => `<div class="hd"><div><h1>${t}</h1><p class="mu">${s}</p></div><div class="ha">${btn || ''}${ad() ? `<button class="b" onclick="dCfg()">${ic('scale')}Reglas y límites</button>` : ''}</div></div>`;
+function arqRows() {
+  const tol = CF().toler;
+  return db.arqueos.map(a => ({ fecha: dloc(a.t), mes: +dloc(a.t).slice(5, 7), turno: a.turno, caja: a.caja, cajero: a.un, fondo_inicial: a.fondo, tickets: a.tk, ventas_efectivo: a.efe, ventas_tarjeta: 0, ventas_transferencia: 0, ventas_billetera: 0, ventas_fiado: a.fi || 0, retiros_y_gastos_registrados: a.ret, efectivo_esperado: a.exp, efectivo_contado: a.cnt, diferencia: a.dif, resultado: Math.abs(a.dif) <= tol ? 'Cuadra' : a.dif < 0 ? 'Faltante' : 'Sobrante', anulaciones_cantidad: a.an, anulaciones_monto: a.anM, _op: 1 }));
+}
+G.arqV = () => {
+  const R = arqRows(), A = R.length >= 6 ? cajaA(R) : null, rec = R.filter(r => r.fecha >= new Date(Date.now() - 14 * 864e5).toLocaleDateString('sv-SE') && r.resultado == 'Faltante');
+  const rep = Object.entries(grp(rec, r => r.caja + ' · ' + r.turno)).filter(e => e[1].length >= 3), tol = CF().toler;
+  const z = { n: R.length, f: R.filter(r => r.resultado == 'Faltante').length, loss: -sum(R, r => r.diferencia), an: db.anulaciones.length, anM: sum(db.anulaciones, a => a.monto), ret: sum(db.retiros.filter(r => !r.anul), r => r.monto) };
+  return hd('Arqueos y anulaciones', 'Cada cierre de turno queda con lo esperado, lo contado, quién contó y, si hubo diferencia, la explicación y quién autorizó.', `<button class="b" onclick="dRet()">${ic('cash')}Retiros y gastos</button><button class="b" onclick="dAnu()">Anular venta</button>`) +
+  `<div class="kp">${kpi('Arqueos registrados', N(z.n, 0), `${z.f} con faltante`)}${kpi('Faltante neto', M(z.loss), 'en los arqueos del sistema', z.loss > 0)}${kpi('Anulaciones', N(z.an, 0), M(z.anM) + ' con autorización')}${kpi('Retiros y gastos', M(z.ret), 'registrados en el sistema')}</div>
+  ${rep.map(e => `<p class="nt er d3f"><span><b>Alerta:</b> ${E(e[0])} tiene ${e[1].length} faltantes en los últimos 14 días (${M(-sum(e[1], r => r.diferencia))}). Revise el relevo de ese turno.</span></p>`).join('')}
+  ${A ? `<h3 class="c2t">Dónde están las diferencias</h3>${fin(A.F)}` : '<p class="mu">Con 6 arqueos o más el sistema compara por caja, turno y cajero. Los datos del caso (2025) se analizan en el Dashboard de fugas › Caja.</p>'}
+  <div class="l c2l"><h3>Arqueos</h3><div class="mvt"><table class="tb"><tr><th>Cierre<th>Caja<th>Turno<th>Cajero<th style="text-align:right">Esperado<th style="text-align:right">Contado<th style="text-align:right">Diferencia<th>Autorizó<th>Explicación</tr>${db.arqueos.slice().reverse().slice(0, 200).map(a => `<tr><td style="white-space:nowrap">${new Date(a.t).toLocaleString('es-SV', { dateStyle: 'short', timeStyle: 'short' })}<td>${E(a.caja)}<td>${a.turno}<td>${E(a.un)}<td style="text-align:right">${M(a.exp)}<td style="text-align:right">${M(a.cnt)}<td style="text-align:right;${Math.abs(a.dif) > tol ? 'color:var(--er);font-weight:700' : ''}">${a.dif > 0 ? '+' : ''}${M(a.dif)}<td>${E(a.aut || '—')}<td>${E(a.expl || '')}</tr>`).join('') || '<tr><td colspan="9" class="mu">Aún no hay arqueos. Se crean al cerrar cada turno con el arqueo ciego.</tr>'}</table></div></div>
+  <div class="c2g2"><div class="l c2l"><h3>Anulaciones</h3><div class="mvt"><table class="tb"><tr><th>Fecha<th>Venta<th>Cajero<th style="text-align:right">Monto<th>Motivo<th>Autorizó</tr>${db.anulaciones.slice(-100).reverse().map(a => `<tr><td style="white-space:nowrap">${new Date(a.t).toLocaleString('es-SV', { dateStyle: 'short', timeStyle: 'short' })}<td>#${a.sale}<td>${E(a.un)}<td style="text-align:right">${M(a.monto)}<td>${E(a.motivo)}: ${E(a.det)}<td>${E(a.aut)}</tr>`).join('') || '<tr><td colspan="6" class="mu">Sin anulaciones</tr>'}</table></div></div>
+  <div class="l c2l"><h3>Retiros y gastos</h3><div class="mvt"><table class="tb"><tr><th>Fecha<th>Caja<th>Cajero<th>Tipo<th>Detalle<th style="text-align:right">Monto<th>Autorizó</tr>${db.retiros.slice(-100).reverse().map(r => `<tr class="${r.anul ? 'mu' : ''}"><td style="white-space:nowrap">${new Date(r.t).toLocaleString('es-SV', { dateStyle: 'short', timeStyle: 'short' })}<td>${E(r.reg)}<td>${E(r.un)}<td>${E(r.tipo)}<td>${E(r.concepto)}${r.anul ? ' (anulado)' : ''}<td style="text-align:right">${M(r.monto)}<td>${E(r.aut || '—')}</tr>`).join('') || '<tr><td colspan="7" class="mu">Sin registros</tr>'}</table></div></div></div>`;
+};
+
+/* tarjetas: cada día de ventas con tarjeta es un lote */
+function lotes() {
+  const cf = CF(), by = grp(db.sales.filter(x => x.pay && x.pay.card > 0 && !x.anul), x => dloc(x.t)), tasa = cf.tasa, hoy = today();
+  return Object.keys(by).sort().reverse().slice(0, 60).map(f => {
+    const id = 'LT-' + f.replace(/-/g, ''), u = db.lotes.find(l => l.id === id) || {}, sis = R2(sum(by[f], x => x.pay.card)), term = u.term === undefined || u.term === '' || u.term === null ? null : +u.term, base = term == null ? sis : term, neto = R2(base * (1 - tasa * 1.13)), esp = addBD(f, cf.diasDep), dep = u.dep === undefined || u.dep === '' || u.dep === null ? null : +u.dep;
+    let est = 'Pendiente'; if (+u.cc > 0) est = 'Contracargo'; else if (dep != null) est = Math.abs(dep - neto) <= .05 ? 'Depositado' : 'Con diferencia'; else if (hoy > addBD(esp, 1)) est = 'Sin depósito';
+    const tasaR = dep != null && base > 0 && !(+u.cc > 0) ? (1 - dep / base) / 1.13 : null;
+    return { id, f, sis, term, neto, esp, dep, fdep: u.fdep || '', cc: +u.cc || 0, est, dif: dep == null ? null : R2(dep - neto), nc: term != null && Math.abs(term - sis) > .005, tasaR, av: u.av };
+  });
+}
+function lotAvisos() {
+  let n = 0;
+  lotes().filter(x => x.est === 'Sin depósito' && !x.av).forEach(x => {
+    let r = db.lotes.find(l => l.id === x.id); if (!r) { r = { id: x.id }; db.lotes.push(r); }
+    r.av = 1; n++; nadd('tarjetas', `El lote ${x.id} (${M(x.sis)}) debía depositarse el ${x.esp} y no hay depósito registrado (3 días hábiles).`, '');
+  });
+  if (n) save();
+}
+G.tarV = () => {
+  const L = lotes(), cnt = e => L.filter(x => x.est == e).length, adm = cn('din'), cf = CF(); setTimeout(lotAvisos, 300);
+  const inp = (x, k, v, t) => `<input type="${t || 'number'}" step=".01" aria-label="${k} ${x.id}" style="width:${t == 'date' ? '140' : '96'}px" value="${v == null ? '' : v}" onchange="dLot('${x.id}','${k}',this.value)">`;
+  const pm = grp(L, x => x.f.slice(0, 7)), meses = Object.keys(pm).sort().reverse().map(k => { const g = pm[k], dp = g.filter(x => x.tasaR != null); return { k, n: g.length, sis: sum(g, x => x.sis), dep: sum(g, x => x.dep || 0), cc: sum(g, x => x.cc), tasa: dp.length ? sum(dp, x => x.tasaR * (x.term ?? x.sis)) / sum(dp, x => x.term ?? x.sis) : null, com: sum(dp, x => (x.term ?? x.sis) - x.dep) }; });
+  return hd('Conciliación de tarjetas', `Cada día de ventas con tarjeta es un lote. Se compara el total de la terminal contra el sistema y el depósito del banco contra lo esperado (tasa ${N(cf.tasa * 100, 1)} % + IVA de la comisión, depósito a ${cf.diasDep} días hábiles; sin depósito al día hábil siguiente = alerta).`) +
+  `<div class="kp">${kpi('Lotes pendientes', cnt('Pendiente'))}${kpi('Sin depósito', cnt('Sin depósito'), '', cnt('Sin depósito'))}${kpi('Con diferencia', cnt('Con diferencia'), '', cnt('Con diferencia'))}${kpi('Contracargos', cnt('Contracargo'), M(sum(L, x => x.cc)), cnt('Contracargo'))}</div>
+  ${L.filter(x => x.est == 'Sin depósito').map(x => `<p class="nt er d3f"><span><b>Alerta:</b> el lote ${x.id} (${M(x.sis)}) debía depositarse el ${x.esp} y no hay depósito registrado.</span></p>`).join('')}
+  ${L.filter(x => x.nc).map(x => `<p class="nt er d3f"><span><b>Alerta:</b> en ${x.id} la terminal (${M(x.term)}) no coincide con el sistema (${M(x.sis)}).</span></p>`).join('')}
+  ${meses.some(m => m.tasa != null && Math.abs(m.tasa - cf.tasa) > .001) ? `<p class="nt er d3f"><span><b>Alerta:</b> la comisión real que cobra el banco no es la tasa configurada (${N(cf.tasa * 100, 1)} %): ${meses.filter(m => m.tasa != null && Math.abs(m.tasa - cf.tasa) > .001).map(m => `${m.k}: ${N(m.tasa * 100, 2)} %`).join(' · ')}.</span></p>` : ''}
+  <div class="l c2l"><h3>Lotes</h3>${L.length ? `<div class="mvt"><table class="tb"><tr><th>Lote<th style="text-align:right">Sistema<th>Terminal<th style="text-align:right">Neto esperado<th>Depósito esperado<th>Depositado<th>Fecha<th style="text-align:right">Diferencia<th>Contracargo<th>Estado</tr>${L.map(x => `<tr><td>${x.id}<td style="text-align:right">${M(x.sis)}<td>${adm ? inp(x, 'term', x.term) : (x.term == null ? '—' : M(x.term))}<td style="text-align:right">${M(x.neto)}<td>${x.esp}<td>${adm ? inp(x, 'dep', x.dep) : (x.dep == null ? '—' : M(x.dep))}<td>${adm ? inp(x, 'fdep', x.fdep, 'date') : x.fdep}<td style="text-align:right;${x.dif && Math.abs(x.dif) > .05 ? 'color:var(--er);font-weight:700' : ''}">${x.dif == null ? '—' : (x.dif > 0 ? '+' : '') + M(x.dif)}<td>${adm ? inp(x, 'cc', x.cc || '') : (x.cc ? M(x.cc) : '—')}<td><span class="bd ${x.est == 'Depositado' ? 'ok' : x.est == 'Pendiente' ? 'mu2' : 'z'}">${x.est}</span></tr>`).join('')}</table></div>` : '<p class="mu">Aún no hay ventas con tarjeta en el sistema. Los datos del caso (2025) se analizan en el Dashboard de fugas › Tarjetas.</p>'}</div>
+  <div class="l c2l"><h3>Comisión por mes</h3>${meses.length ? `<div class="mvt"><table class="tb"><tr><th>Mes<th style="text-align:right">Lotes<th style="text-align:right">Vendido<th style="text-align:right">Depositado<th style="text-align:right">Comisión + IVA cobrada<th style="text-align:right">Tasa real (sin IVA)<th style="text-align:right">Contracargos</tr>${meses.map(m => `<tr><td>${m.k}<td style="text-align:right">${m.n}<td style="text-align:right">${M(m.sis)}<td style="text-align:right">${M(m.dep)}<td style="text-align:right">${M(m.com)}<td style="text-align:right;${m.tasa != null && Math.abs(m.tasa - cf.tasa) > .001 ? 'color:var(--er);font-weight:700' : ''}">${m.tasa == null ? '—' : N(m.tasa * 100, 2) + ' %'}<td style="text-align:right">${m.cc ? M(m.cc) : '—'}</tr>`).join('')}</table></div><p class="mu" style="font-size:12.5px">La tasa real sale de lo depositado: (1 − depósito ÷ total del lote) ÷ 1.13. Si no coincide con la configurada, el banco cambió la tasa.</p>` : '<p class="mu">Sin lotes todavía.</p>'}</div>`;
+};
+G.dLot = (id, k, v) => { let r = db.lotes.find(l => l.id === id); if (!r) { r = { id }; db.lotes.push(r); } r[k] = v; if (k === 'cc' && +v > 0) { blog('caj', 'Contracargo de tarjeta', `${id}: ${M(+v)}`); nadd('tarjetas', `Contracargo de ${M(+v)} en el lote ${id}.`, ''); } save(); go('tar'); };
+
+/* fiado: libro de clientes con reglas de crédito (operación de la tienda) */
+G.fiaV = () => {
+  if (!cn('din|venta')) return '<div class="hd"><div><h1>Fiado</h1><p class="mu">Su rol no tiene acceso a esta pantalla.</p></div></div>';
+  const cf = CF(), ag = agePair(db.fiado, today()), names = fiCli(), din = cn('din');
+  const rows = names.map(c => { const e = fiEst(c); return { c, a: ag[c] || { b: [0, 0, 0, 0], saldo: 0, max: 0 }, lim: e.lim, e: e.est }; }).sort((x, y) => y.a.b[3] - x.a.b[3] || y.a.saldo - x.a.saldo);
+  const T = [0, 1, 2, 3].map(k => sum(rows, r => r.a.b[k])); G.__fiN = rows.map(r => r.c);
+  return hd('Fiado', `Reglas: límite de crédito por cliente (por defecto ${M(cf.limCred)}) y <b>bloqueo de ventas nuevas si algún saldo pasa de ${cf.bloq} días</b>. Los abonos se aplican a lo más viejo. Las ventas al fiado se hacen en la caja (forma de pago «Fiado»).`) +
+  `<div class="kp">${kpi('Saldo total', M(sum(T)), `${rows.filter(r => r.a.saldo > .004).length} clientes`)}${kpi('0–30 días', M(T[0]))}${kpi('31–60 días', M(T[1]))}${kpi('61–90 días', M(T[2]))}${kpi('Más de 90 días', M(T[3]), '', T[3] > 0)}</div>
+  <div class="l c2l"><h3>Clientes</h3><div class="mvt"><table class="tb"><tr><th>Cliente<th style="text-align:right">0–30<th style="text-align:right">31–60<th style="text-align:right">61–90<th style="text-align:right">+90<th style="text-align:right">Saldo<th style="text-align:right">Límite<th>Estado<th></tr>${rows.map((r, i) => `<tr><td>${E(r.c)}<td style="text-align:right">${M(r.a.b[0])}<td style="text-align:right">${M(r.a.b[1])}<td style="text-align:right">${M(r.a.b[2])}<td style="text-align:right;${r.a.b[3] ? 'color:var(--er);font-weight:700' : ''}">${M(r.a.b[3])}<td style="text-align:right"><b>${M(r.a.saldo)}</b><td style="text-align:right">${M(r.lim)}<td><span class="bd ${r.e == 'Bloqueado' ? 'z' : r.e == 'Vencido' ? 'w' : 'ok'}">${r.e}</span><td style="white-space:nowrap">${r.a.saldo > .004 ? `<button class="b" onclick="dFiAb(${i})">Abono</button> <button class="b" onclick="dFiMsg(${i})">Mensaje</button>` : ''} ${din ? `<button class="b" onclick="dFiLim(${i})">Límite</button>` : ''}</tr>`).join('') || '<tr><td colspan="9" class="mu">Sin clientes</tr>'}</table></div></div>
+  ${din ? `<div class="l c2l"><h3>Cliente nuevo</h3><div class="f2"><div class="fld"><label for="d3_cn">Nombre</label><input id="d3_cn" maxlength="60"></div><div class="fld"><label for="d3_cl">Límite de crédito ($)</label><input id="d3_cl" type="number" min="0" step="1" placeholder="${cf.limCred}"></div></div><div class="ac"><button class="b p" onclick="dFiNew()">Agregar cliente</button></div></div>` : ''}
+  <div class="l c2l"><h3>Movimientos recientes</h3><div class="mvt"><table class="tb"><tr><th>Fecha<th>Cliente<th>Tipo<th style="text-align:right">Monto<th>Referencia<th>Registró<th>Autorizó</tr>${db.fiado.slice(-80).reverse().map(f => `<tr class="${f.anul ? 'mu' : ''}"><td>${f.fecha}<td>${E(f.cliente)}<td>${E(f.tipo)}${f.anul ? ' (anulada)' : ''}<td style="text-align:right">${M(f.monto)}<td>${E(f.ref || '')}<td>${E(f.por || '')}<td>${E(f.aut || '—')}</tr>`).join('') || '<tr><td colspan="7" class="mu">Sin movimientos</tr>'}</table></div></div>`;
+};
+G.dFiNew = () => { const n = Q('#d3_cn').value.trim(); if (n.length < 3) return toast('Escriba el nombre'); if (db.fiado_cli.some(c => c.cliente.toLowerCase() === n.toLowerCase())) return toast('Ese cliente ya existe'); db.fiado_cli.push({ id: nid(), cliente: n, lim: +Q('#d3_cl').value || CF().limCred }); blog('caj', 'Cliente de fiado', `${n} · límite ${M(+Q('#d3_cl').value || CF().limCred)}`); save(); go('fia'); };
+G.dFiLim = i => { const c = G.__fiN[i], lim = fiLim(c); S.hl = 'fia'; modal(`<h3>Límite de crédito · ${E(c)}</h3><div class="fld"><label for="d3_nl">Límite ($)</label><input id="d3_nl" type="number" min="0" step="1" value="${lim}"></div><div class="ac"><button class="b p" onclick="dFiLimG(${i})">Guardar</button><button class="b" onclick="cl()">Cancelar</button></div>`); };
+G.dFiLimG = i => { const c = G.__fiN[i], v = +Q('#d3_nl').value; if (!(v >= 0)) return toast('Límite no válido'); let r = db.fiado_cli.find(x => x.cliente === c); if (!r) { r = { id: nid(), cliente: c }; db.fiado_cli.push(r); } r.lim = v; blog('caj', 'Límite de fiado', `${c}: ${M(v)}`); save(); cl(); go('fia'); };
+G.dFiAb = i => {
+  const c = G.__fiN[i], e = fiEst(c); S.hl = 'fia';
+  modal(`<h3>Abono · ${E(c)}</h3><p>Saldo actual: <b>${M(e.a.saldo)}</b>. El abono se aplica a lo más viejo.</p>${S.sh ? `<p class="mu">Turno abierto en ${E(S.sh.reg)}: el abono en efectivo suma al efectivo esperado del arqueo.</p>` : '<p class="mu">Sin turno abierto: el abono no entra a ninguna gaveta (por ejemplo, transferencia).</p>'}
+  <div class="f2"><div class="fld"><label for="d3_fm">Monto</label><input id="d3_fm" type="number" step=".01" min="0" inputmode="decimal"></div><div class="fld"><label for="d3_fr">Referencia (recibo)</label><input id="d3_fr" maxlength="40"></div></div>
+  <div class="ac"><button class="b p" onclick="dFiAbG(${i})">Guardar abono</button><button class="b" onclick="cl()">Cancelar</button></div>`);
+};
+G.dFiAbG = i => {
+  const c = G.__fiN[i], e = fiEst(c), v = R2(+Q('#d3_fm').value); if (!(v > 0)) return toast('Ingrese el monto'); if (v > e.a.saldo + .004) return toast('El abono es mayor que el saldo');
+  db.fiado.push({ id: nid(), fecha: today(), cliente: c, tipo: 'Abono', monto: -v, ref: Q('#d3_fr').value.trim(), sh: S.sh ? S.sh.id : null, por: S.u.name });
+  blog('caj', 'Abono de fiado', `${c} · ${M(v)}${S.sh ? ' · en ' + S.sh.reg : ''}`); save(); cl(); toast('Abono guardado'); go('fia');
+};
+G.dFiMsg = i => { const c = G.__fiN[i], a = fiEst(c).a, t = `Hola ${c}, le saludamos de ${(db.cfg || {}).nombre || 'el minisúper'}. Su saldo pendiente es ${M(a.saldo)}${a.b[3] ? ', de los cuales ' + M(a.b[3]) + ' tienen más de 90 días' : ''}. ¿Cuándo podemos recibir su abono? Gracias.`;
+  try { navigator.clipboard.writeText(t).then(() => toast('Mensaje copiado'), () => prompt('Copie el mensaje', t)); } catch (e) { toast(t); } };
+
+/* reglas y límites (configuración compartida entre equipos) */
+G.dCfg = () => {
+  const cf = CF(), adm = ad(); S.hl = S.v;
+  const f = (k, l, h) => `<div class="fld"><label for="d3c_${k}">${l}</label><input id="d3c_${k}" type="number" step="any" min="0" value="${cf[k]}" ${adm ? '' : 'disabled'}><small class="mu">${h}</small></div>`;
+  modal(`<h3>Reglas y límites del dinero</h3><p class="mu">${adm ? 'Se aplican en todos los equipos de la tienda.' : 'Solo lectura.'}</p><div class="f2">${f('fondo', 'Fondo inicial fijo por turno ($)', 'Lo que se deja en la gaveta al abrir.')}${f('limAut', 'Retiro o gasto que pide PIN ($)', 'Sobre este monto hace falta la encargada.')}</div><div class="f2">${f('toler', 'Tolerancia del arqueo ($)', 'Hasta aquí se considera que cuadra.')}${f('limDif', 'Diferencia que exige PIN para cerrar ($)', 'Sobre este monto el cierre pide autorización.')}</div><div class="f2">${f('tasa', 'Tasa de comisión de tarjeta (0.031 = 3.1 %)', 'Para calcular el neto esperado del depósito.')}${f('diasDep', 'Días hábiles para el depósito', 'Al día hábil siguiente sin depósito, el lote se marca sin depósito.')}</div><div class="f2">${f('limCred', 'Límite de crédito por defecto ($)', 'Para clientes sin límite propio.')}${f('bloq', 'Días de saldo que bloquean ventas al fiado', 'Sobre este plazo no se vende más al cliente.')}</div>${adm ? `<div class="ac"><button class="b p" onclick="dCfgG()">Guardar</button><button class="b" onclick="cl()">Cancelar</button></div>` : ''}`);
+};
+G.dCfgG = () => { const cf = CF(); ['fondo', 'limAut', 'toler', 'limDif', 'tasa', 'diasDep', 'limCred', 'bloq'].forEach(k => { const v = +Q('#d3c_' + k).value; if (isFinite(v) && v >= 0) cf[k] = v; }); REV = null; blog('adm', 'Reglas y límites del dinero', `fondo ${M(cf.fondo)} · PIN sobre ${M(cf.limAut)} · tasa ${N(cf.tasa * 100, 1)} % · límite crédito ${M(cf.limCred)} · bloqueo ${cf.bloq} días`); save(); cl(); toast('Reglas guardadas'); go(S.v); };
+
+/* ---------------- paneles del Dashboard de fugas ---------------- */
+function bars(vals, sel, fmt) {
+  const W = 640, H = 110, p = 14, bw = (W - p * 2) / vals.length, mx = Math.max(...vals.map(Math.abs), 1);
+  return `<svg class="d3bars" viewBox="0 0 ${W} ${H + 34}" role="img" aria-label="Por mes">${vals.map((v, i) => { const h = Math.abs(v) / mx * H; return `<rect x="${p + i * bw + 5}" y="${H - h + 14}" width="${bw - 10}" height="${Math.max(h, .5)}" rx="3" fill="var(--er)" opacity="${sel == i ? 1 : .35}"/><text x="${p + i * bw + bw / 2}" y="${H - h + 10}" text-anchor="middle">${v ? fmt(v) : ''}</text><text x="${p + i * bw + bw / 2}" y="${H + 30}" text-anchor="middle">${MES[i]}</text>`; }).join('')}</svg>`;
+}
+const yOf = s => +String(s).slice(0, 4);
+function personas(ctx, lista, cols) {
+  const L = lista.filter(x => x.mes === +ctx.mes.slice(5, 7));
+  if (!lista.length) return `<p class="d3ok"><b>Cifras de las personas:</b> todas coinciden con el cálculo del ERP.</p>`;
+  const fx = v => typeof v == 'number' ? M(v) : E(v);
+  return `<h4>Cifras de las personas contra el ERP</h4><p class="mu" style="font-size:13px">${lista.length} cifra(s) del año no coinciden${L.length ? `, ${L.length} en ${ctx.txt.toLowerCase()}` : ''}. El ERP recalcula cada una desde los datos de origen y el panel usa la cifra recalculada.</p>
+  <ul class="d3per">${(L.length ? L : lista).slice(0, 8).map(x => `<li><b>${E(x.fila)}</b> · ${E(x.campo)}: la persona puso <b>${fx(x.persona)}</b>, el ERP calcula <b>${fx(x.erp)}</b>.<br><span class="mu">${E(x.quien)}.</span></li>`).join('')}</ul>`;
+}
+FUGAS.registrar({ id: 'caja', titulo: 'Caja', autor: 'Caja, tarjetas y fiado', orden: 60, render(ctx) {
+  const RV = revisar(), y = yOf(ctx.mes), mes = +ctx.mes.slice(5, 7), all = RV.caja.concat(arqRows()).filter(r => yOf(r.fecha) === y), rows = all.filter(r => r.mes === mes);
+  if (!RV.caja.length && !db.arqueos.length) return { estado: 'gris', titular: 'Cargue cierres_caja en Importar datos o cierre turnos con el arqueo ciego para ver este panel.', html: cn('datos') ? `<button class="b" onclick="go('imp')">Importar datos</button>` : '' };
+  if (!rows.length) return { estado: 'gris', titular: `No hay cierres de caja en ${ctx.txt.toLowerCase()}.`, html: all.length ? `<p class="mu">Hay cierres en ${y}: elija un mes con datos.</p>` : '' };
+  const A = cajaA(rows), Y = cajaA(all), T = A.T, eP = RV.E.caja.filter(x => x.mes === mes), pp = R2(-sum(rows.filter(r => !r._op), r => r._pd) - sum(rows.filter(r => r._op), r => r.diferencia));
+  const estado = T.loss >= 100 ? 'rojo' : T.loss > 0 || T.tf ? 'amarillo' : 'verde';
+  return { estado, titular: T.loss > 0 ? `En ${ctx.txt.toLowerCase()} faltaron ${ctx.m(T.loss)} netos en caja: ${T.tf} de ${T.turnos} turnos con faltante${A.hot ? `, el mayor en ${A.hot.caja} ${A.hot.turno} (${ctx.m(A.hot.loss)})` : ''}.` : `En ${ctx.txt.toLowerCase()} la caja cuadró: sin faltante neto.`,
+    html: `<div class="kp kp3">${kpi('Faltante neto', ctx.m(T.loss), `faltantes ${ctx.m(T.fal)} · sobrantes ${ctx.m(T.sob)}`, T.loss > 0)}${kpi('Anulaciones', N(T.an, 0), `${ctx.m(T.anM)} · ${pct(T.anM, T.efe)} % del efectivo`)}${kpi('Retiros y gastos', ctx.m(T.ret), 'registrados')}</div>
+    <h4>Faltante neto por mes, ${y}</h4>${bars(Y.mon, mes - 1, v => '$' + (Math.abs(v) >= 1000 ? N(v / 1000, 1) + 'k' : Math.round(v)))}
+    <h4>Por caja y turno</h4><div class="mvt"><table class="tb"><tr><th>Caja<th>Turno<th style="text-align:right">Turnos<th style="text-align:right">Con faltante<th style="text-align:right">Faltante neto</tr>${A.mat.map(x => `<tr><td>${E(x.caja)}<td>${x.turno}<td style="text-align:right">${x.n}<td style="text-align:right">${x.nf}<td style="text-align:right;${x.loss > 0 ? 'color:var(--er);font-weight:700' : ''}">${ctx.m(x.loss)}</tr>`).join('')}</table></div>
+    <h4>Por cajero</h4><div class="mvt"><table class="tb"><tr><th>Cajero<th style="text-align:right">Turnos<th style="text-align:right">Faltante neto<th style="text-align:right">Anulaciones<th style="text-align:right">% del efectivo</tr>${A.cajeros.map(c => `<tr><td>${E(c.c)}<td style="text-align:right">${c.n}<td style="text-align:right">${ctx.m(c.loss)}<td style="text-align:right">${c.an} · ${ctx.m(c.anM)}<td style="text-align:right;${c.anP > 2 && c.anP > 3 * A.med ? 'color:var(--er);font-weight:700' : ''}">${c.anP} %</tr>`).join('')}</table></div>
+    <h4>En el año</h4>${fin(Y.F)}
+    ${Math.abs(pp - T.loss) > .02 ? `<p class="nt er d3f"><span>Con las cifras de las personas el faltante de ${ctx.txt.toLowerCase()} sería ${ctx.m(pp)}; recalculado es ${ctx.m(T.loss)} (diferencia ${ctx.m(R2(pp - T.loss))}).</span></p>` : ''}
+    ${personas(ctx, RV.E.caja)}
+    ${cn('din|cortes') ? `<button class="b" onclick="go('arq')">Ver arqueos y anulaciones</button>` : ''}` };
+} });
+function tarOp() { const cf = CF(); return lotes().filter(x => x.dep != null || x.est === 'Sin depósito' || x.cc).map(x => ({ fecha_venta: x.f, mes: +x.f.slice(5, 7), lote: x.id, ventas_tarjeta_sistema: x.sis, total_lote_terminal: x.term ?? x.sis, tasa_comision: cf.tasa, comision: R2((x.term ?? x.sis) * cf.tasa), iva_comision: 0, neto_esperado: x.neto, deposito_recibido: x.est === 'Sin depósito' ? 0 : (x.dep || 0), diferencia: x.est === 'Sin depósito' ? -x.neto : x.cc ? -x.cc : (x.dif || 0), estado: x.cc ? 'Contracargo' : x.est === 'Sin depósito' ? 'Sin depósito' : 'Depositado', _op: 1 })); }
+FUGAS.registrar({ id: 'tarjetas', titulo: 'Tarjetas', autor: 'Caja, tarjetas y fiado', orden: 70, render(ctx) {
+  const RV = revisar(), y = yOf(ctx.mes), mes = +ctx.mes.slice(5, 7), all = RV.tar.concat(tarOp()).filter(r => yOf(r.fecha_venta) === y), rows = all.filter(r => r.mes === mes);
+  if (!RV.tar.length && !db.lotes.length) return { estado: 'gris', titular: 'Cargue liquidacion_tarjetas en Importar datos o registre depósitos en Dinero › Tarjetas para ver este panel.', html: '' };
+  if (!rows.length) return { estado: 'gris', titular: `No hay lotes de tarjeta en ${ctx.txt.toLowerCase()}.`, html: '' };
+  const A = tarjA(rows), Y = tarjA(all), T = A.T, tasaM = Y.mon[mes - 1].tasa, prev = mes > 1 ? Y.mon[mes - 2].tasa : 0;
+  const estado = T.sd || T.cc ? 'rojo' : T.dif < -1 || (prev && tasaM > prev) ? 'amarillo' : 'verde';
+  return { estado, titular: T.dif < -1 ? `En ${ctx.txt.toLowerCase()} el banco depositó ${ctx.m(-T.dif)} menos de lo esperado${T.sd ? ` (${T.sd} lote(s) sin depósito` : ''}${T.cc ? `${T.sd ? ', ' : ' ('}${T.cc} contracargo(s)` : ''}${T.sd || T.cc ? ')' : ''}.` : prev && tasaM > prev + 1e-9 ? `En ${ctx.txt.toLowerCase()} la comisión subió de ${N(prev * 100, 1)} % a ${N(tasaM * 100, 1)} %; los depósitos coinciden con lo esperado a la nueva tasa.` : `En ${ctx.txt.toLowerCase()} los depósitos coinciden con lo esperado.`,
+    html: `<div class="kp kp3">${kpi('Vendido con tarjeta', ctx.m(T.vend), `${T.n} lotes`)}${kpi('Depositado', ctx.m(T.dep), 'esperado ' + ctx.m(T.esp))}${kpi('Comisión del mes', N(tasaM * 100, 1) + ' %', `${ctx.m(T.com)} sin IVA${prev && Math.abs(tasaM - prev) > 1e-9 ? ` · antes ${N(prev * 100, 1)} %` : ''}`, prev && tasaM > prev)}</div>
+    <h4>Diferencia contra lo esperado por mes, ${y}</h4>${bars(Y.mon.map(x => -x.dif), mes - 1, v => '$' + Math.round(v))}
+    <h4>Tasa de comisión por mes</h4><div class="mvt"><table class="tb"><tr>${Y.mon.map(x => `<th style="text-align:right">${MES[x.mes - 1]}</th>`).join('')}</tr><tr>${Y.mon.map(x => `<td style="text-align:right;${x.tasa > Y.base + 1e-9 ? 'color:var(--er);font-weight:700' : ''}">${x.n ? N(x.tasa * 100, 1) + '%' : '—'}</td>`).join('')}</tr></table></div>
+    <h4>Lotes con problema en ${ctx.txt.toLowerCase()}</h4><div class="mvt"><table class="tb"><tr><th>Fecha<th>Lote<th style="text-align:right">Vendido<th style="text-align:right">Esperado<th style="text-align:right">Depositado<th style="text-align:right">Diferencia<th>Estado</tr>${A.probs.map(r => `<tr><td>${r.fecha_venta}<td>${E(r.lote)}<td style="text-align:right">${ctx.m(r.ventas_tarjeta_sistema)}<td style="text-align:right">${ctx.m(r.neto_esperado)}<td style="text-align:right">${ctx.m(r.deposito_recibido)}<td style="text-align:right;color:var(--er)">${ctx.m(r.diferencia)}<td><span class="bd z">${E(r.estado)}</span></tr>`).join('') || '<tr><td colspan="7" class="mu">Sin lotes con problema</tr>'}</table></div>
+    <h4>En el año</h4>${fin(Y.F)}
+    ${personas(ctx, RV.E.tarjetas)}
+    ${cn('din') ? `<button class="b" onclick="go('tar')">Ver conciliación de tarjetas</button>` : ''}` };
+} });
+FUGAS.registrar({ id: 'fiado', titulo: 'Fiado', autor: 'Caja, tarjetas y fiado', orden: 80, render(ctx) {
+  const RV = revisar(), y = yOf(ctx.mes), mes = +ctx.mes.slice(5, 7), caso = RV.antR.length && RV.y === y;
+  if (!RV.antR.length && !db.fiado.length) return { estado: 'gris', titular: 'Cargue cxc_movimientos y cxc_antiguedad_mensual en Importar datos o venda al fiado en la caja para ver este panel.', html: '' };
+  let cl, serie, mov;
+  if (caso) { const B = r => [r['0_30_dias'], r['31_60_dias'], r['61_90_dias'], r['mas_de_90_dias']]; cl = RV.antR.filter(r => r.mes === mes).map(r => ({ c: r.cliente, b: B(r), saldo: r.saldo_total })); serie = MES.map((_, i) => [0, 1, 2, 3].map(k => sum(RV.antR.filter(r => r.mes === i + 1), r => B(r)[k]))); mov = D.cxc_movimientos || []; }
+  else {
+    if (ctx.mes > today().slice(0, 7)) return { estado: 'gris', titular: 'Mes futuro.', html: '' };
+    const asof = f => f < today() ? f : today();
+    cl = Object.entries(agePair(db.fiado, asof(finMes(y, mes)))).map(([c, a]) => ({ c, b: a.b, saldo: a.saldo }));
+    serie = MES.map((_, i) => { const f = finMes(y, i + 1); if (f.slice(0, 7) > today().slice(0, 7)) return [0, 0, 0, 0]; const a = agePair(db.fiado, asof(f)); return [0, 1, 2, 3].map(k => sum(Object.values(a), v => v.b[k])); });
+    mov = db.fiado;
+  }
+  cl = cl.filter(x => x.saldo > .004).sort((a, b) => b.b[3] - a.b[3] || b.saldo - a.saldo);
+  if (!cl.length) return { estado: 'verde', titular: `Al cierre de ${ctx.txt.toLowerCase()} no hay saldos de fiado.`, html: '' };
+  const T = [0, 1, 2, 3].map(k => sum(cl, x => x.b[k])), saldo = sum(T), mora = cl.filter(x => x.b[3] > 0);
+  const desp = c => { const pr = caso ? RV.antR.filter(r => r.cliente === c && r['mas_de_90_dias'] > 0).map(r => r.mes) : []; const m0 = pr.length ? Math.min(...pr) : 0; return { m0, v: m0 ? sum(mov.filter(x => x.cliente === c && x.tipo === 'Venta a crédito' && !x.anul && yOf(x.fecha) === y && +x.fecha.slice(5, 7) > m0 && +x.fecha.slice(5, 7) <= mes), x => x.monto) : 0 }; };
+  const md = mora.map(x => ({ ...x, d: desp(x.c) })), dd = sum(md, x => x.d.v);
+  const estado = T[3] > 0 ? 'rojo' : T[2] > 0 ? 'amarillo' : 'verde';
+  return { estado, titular: `Al cierre de ${ctx.txt.toLowerCase()} el fiado suma ${ctx.m(saldo)}; ${ctx.m(T[3])} (${pct(T[3], saldo)} %) tiene más de 90 días${mora.length ? `, en ${mora.length} cliente(s)` : ''}.`,
+    html: `<div class="kp kp3">${kpi('0–30 días', ctx.m(T[0]))}${kpi('31–90 días', ctx.m(T[1] + T[2]), `31–60 ${ctx.m(T[1])} · 61–90 ${ctx.m(T[2])}`)}${kpi('Más de 90 días', ctx.m(T[3]), pct(T[3], saldo) + ' % del saldo', T[3] > 0)}</div>
+    <h4>Saldo por antigüedad, ${y}</h4>${stack(serie, mes - 1)}
+    <h4>Clientes con saldo vencido</h4><div class="mvt"><table class="tb"><tr><th>Cliente<th style="text-align:right">0–30<th style="text-align:right">31–60<th style="text-align:right">61–90<th style="text-align:right">+90<th style="text-align:right">Saldo<th style="text-align:right">Compró después de 90 días</tr>${cl.filter(x => x.b[1] + x.b[2] + x.b[3] > 0).map(x => { const d = md.find(m => m.c === x.c); return `<tr><td>${E(x.c)}<td style="text-align:right">${ctx.m(x.b[0])}<td style="text-align:right">${ctx.m(x.b[1])}<td style="text-align:right">${ctx.m(x.b[2])}<td style="text-align:right;${x.b[3] ? 'color:var(--er);font-weight:700' : ''}">${ctx.m(x.b[3])}<td style="text-align:right"><b>${ctx.m(x.saldo)}</b><td style="text-align:right">${d && d.d.v ? ctx.m(d.d.v) + ` (desde ${MES[d.d.m0 - 1]})` : '—'}</tr>`; }).join('') || '<tr><td colspan="7" class="mu">Ningún cliente con saldo vencido</tr>'}</table></div>
+    ${dd > 0 ? `<p class="nt er d3f"><span>Clientes con más de 90 días siguieron comprando al fiado: ${ctx.m(dd)}. Desde la v9 la caja bloquea esas ventas (solo pasan con el PIN de la encargada).</span></p>` : ''}
+    ${caso ? personas(ctx, RV.E.fiado) : ''}
+    ${cn('din|venta') ? `<button class="b" onclick="go('fia')">Ver fiado</button>` : ''}` };
+} });
+function stack(serie, sel) {
+  const W = 640, H = 110, p = 14, bw = (W - p * 2) / 12, mx = Math.max(...serie.map(r => sum(r)), 1), col = ['var(--ok)', '#e3b34c', '#e0793a', 'var(--er)'];
+  return `<svg class="d3bars" viewBox="0 0 ${W} ${H + 34}" role="img" aria-label="Saldo de fiado por antigüedad y mes">${serie.map((r, i) => { let y = H + 14; return r.map((v, k) => { const h = v / mx * H; y -= h; return `<rect x="${p + i * bw + 5}" y="${y}" width="${bw - 10}" height="${h}" fill="${col[k]}" opacity="${sel == i ? 1 : .45}"/>`; }).join('') + `<text x="${p + i * bw + bw / 2}" y="${H + 30}" text-anchor="middle">${MES[i]}</text>`; }).join('')}</svg><p class="mu" style="font-size:12px;margin:0"><span style="color:var(--ok)">■</span> 0–30 · <span style="color:#e3b34c">■</span> 31–60 · <span style="color:#e0793a">■</span> 61–90 · <span style="color:var(--er)">■</span> más de 90</p>`;
+}
+const prevME = FUGAS.mesesExtra;
+FUGAS.mesesExtra = () => { const a = prevME ? prevME() : [], RV = REV || (D.cierres_caja ? revisar() : null), y = RV && (RV.caja[0] || RV.tar[0]) ? yOf((RV.caja[0] || {}).fecha || RV.tar[0].fecha_venta) : 0; return y ? a.concat(Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`)) : a; };
+FUGAS.espacios = 0;
+G.D3 = { revisar: () => { REV = null; return revisar(); }, cajaA, tarjA, agePair, lotes, load, version: '9.0' };
+
+/* ZIP en el importador compartido (lector del equipo, sin librerías): se abren los CSV de adentro */
+async function unzip(buf) { const dv = new DataView(buf), u8 = new Uint8Array(buf); let e = u8.length - 22; while (e >= 0 && dv.getUint32(e, true) != 0x06054b50) e--; if (e < 0) throw Error('ZIP inválido');
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const L = [];
+  for (let i = 0; i < n; i++) { if (dv.getUint32(p, true) != 0x02014b50) break; const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true), name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl)); L.push({ name, meth, csz, off }); p += 46 + nl + xl + cl; }
+  return L.map(f => ({ name: f.name, get: async () => { const nl = dv.getUint16(f.off + 26, true), xl = dv.getUint16(f.off + 28, true), s = f.off + 30 + nl + xl, raw = u8.subarray(s, s + f.csz); if (f.meth == 0) return new Blob([raw]); const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter(); w.write(raw); w.close(); return await new Response(ds.readable).blob(); } })); }
+const _c2Files = G.c2Files;
+G.c2Files = async inp => {
+  const fs = [...inp.files]; inp.value = '';
+  if (!fs.some(f => /\.zip$/i.test(f.name))) return _c2Files({ files: fs, value: '' });
+  const out = [];
+  for (const f of fs) {
+    if (!/\.zip$/i.test(f.name)) { out.push(f); continue; }
+    try { for (const z of await unzip(await f.arrayBuffer())) { const b = z.name.split('/').pop(); if (/\.csv$/i.test(b) && !b.startsWith('._')) out.push(new File([await z.get()], b, { type: 'text/csv' })); } }
+    catch (e) { toast('No se pudo abrir ' + f.name + ': ' + e.message); }
+  }
+  toast(`ZIP abierto: ${out.length} archivo(s) CSV`);
+  if (out.length) _c2Files({ files: out, value: '' });
+};
+
+/* inicio */
+CF(); migRoles();
+setTimeout(() => { try { lotAvisos(); } catch (e) { } }, 4000);
 })();
 
 /* QR encoder: QRCode for JavaScript (c) 2009 Kazuhiko Arase, MIT license; vendored from qrcode-terminal */
