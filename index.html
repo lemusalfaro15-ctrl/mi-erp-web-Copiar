@@ -315,6 +315,7 @@ table.libro tr.tot td{font-weight:700;background:var(--bg)}table.libro tr.falta 
 .d3ok{border-left:4px solid var(--ok);padding:8px 12px;background:var(--sd);border-radius:0 10px 10px 0;font-size:13.5px}
 svg.d3bars{width:100%;height:auto;display:block}svg.d3bars text{fill:var(--mu);font-size:10px}
 .d3per{margin:6px 0 10px;padding-left:18px;font-size:13px;line-height:1.45}.d3per li{margin:0 0 8px}
+.c2modo label{align-items:flex-start}.c2modo label input{margin-top:3px;flex:none}
 </style></head><body>
 <div id="app"><p style="padding:24px">Cargando el sistema…</p></div><div id="md"></div><div id="ts" role="status" aria-live="polite"></div><div id="print"></div><div id="np" hidden></div><div id="scv"></div><div id="pinv"></div><style id="pg"></style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -367,7 +368,7 @@ dn=d=>`<button class="ni ${av==d[0]?'on':''}" onclick="${d[3]}">${ic(d[2])}${d[1
 BNI=[['home','home','Inicio',"go('home')",''],['caja','store','Caja',"go('caja')",'venta'],['rep','chart','Reportes',"go('rep')",'rep'],['docs','file','Docs',"docs()",'docs'],['inv','box','Stock',"go('inv')",'inv'],['cli','user','Clientes',"go('cli')",'cli'],['usr','shield','Usuarios',"go('usr')",'usr']].filter(x=>!x[4]||can(x[4])).slice(0,4),
 bn=BNI.map(x=>`<button class="bi ${av==x[0]?'on':''}" onclick="${x[3]}">${ic(x[1])}<span>${x[2]}</span></button>`).join('')+`<button class="bi" onclick="menuT()">${ic('list')}<span>Menú</span></button>`,
 V={home:homeV,caja:cajaV,cli:cliV,inv:invV,mov:movV,ing:ingV,ingN:ingNV,prov:provV,usr:usrV,rol:rolV,rep:repV,bit:bitV,libro:libroV,ubi:ubiV,lot:lotV,cont:contV,fug:fugV,imp:impV,conc:concV,pers:persV,arq:arqV,tar:tarV,fia:fiaV};
-$('#app').innerHTML=`<aside class="sb"><div class="br"><span class="lo">LE</span><div><b>${esc(db.cfg.nombre)}</b><small>${rn==S.u.name?esc(rn):esc(rn)+' · '+esc(S.u.name)}</small></div></div><nav>${dn(['home','Inicio','home',"go('home')"])}${G.map(g=>`<div class="gp ${S.open[g[0]]?'open':''} ${g[3].some(i=>i[0]&&i[0]==av)?'act':''}"><button class="ni gh" onclick="tg('${g[0]}',this)">${ic(g[2])}${g[1]}<svg class="i chv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="sub">${g[3].map(i=>`<button class="ni ${i[0]&&i[0]==av?'on':''}" onclick="${i[2]}">${i[1]}${i[4]?`<span class="nb">${i[4]}</span>`:''}</button>`).join('')}</div></div>`).join('')}${can('cli')?dn(['cli','Clientes','user',"go('cli')"]):''}${can('rep')?dn(['rep','Reportes','chart',"go('rep')"]):''}${can('cortes')||can('usr')?dn(['bit','Bitácora','list',"go('bit')"]):''}</nav><div class="sf"><button class="ni" onclick="tema()">${ic('theme')}Tema claro / oscuro</button>${S.u.role=='admin'?`<button class="ni" onclick="bkM()">${ic('dl')}Respaldo de datos</button>`:''}<button class="ni" onclick="document.querySelectorAll('.sb,.bk').forEach(e=>e.classList.remove('open'));rsM()">${ic(RS.mode=='tx'?'phone':'qr')}${RS.mode=='tx'?'Este celular es escáner':RS.on?'Escáner con celular (activo)':'Escáner con celular'}</button><button class="ni" onclick="pinM()">${ic('lock')}Cambiar mi PIN</button><button class="ni" onclick="logout()">${ic('out')}Salir</button><div class="syw">${syPill()}</div></div></aside><div class="bk" onclick="menuT()"></div><section class="mn"><div class="tbar"><span class="td mu">${tday()}</span>${syPill()}<div class="uch"><div class="av">${ini(S.u.name)}</div><div><b>${esc(S.u.name)}</b><span class="mu">${esc(rn)}</span></div></div>${rsB()}${bellB()}</div><div class="mh"><div class="av">${ini(S.u.name)}</div><div class="mt"><small>${esc(rn)}</small><b>${esc(S.u.name)}</b></div><button class="b ib" onclick="menuT()" title="Menú" aria-label="Abrir menú">${ic('list')}</button>${rsB()}${bellB()}</div><div class="msy">${syPill()}</div>${S.page?`<div class="pgb"><button class="b" onclick="cl()">${ic('back')}Volver</button></div><div class="pgc">${S.page}</div>`:(V[v]||homeV)()}</section><nav class="bn">${bn}</nav>`;
+$('#app').innerHTML=`<aside class="sb"><div class="br"><span class="lo">LE</span><div><b>${esc(db.cfg.nombre)}</b><small>${rn==S.u.name?esc(rn):esc(rn)+' · '+esc(S.u.name)}</small></div></div><nav>${dn(['home','Inicio','home',"go('home')"])}${G.map(g=>`<div class="gp ${S.open[g[0]]?'open':''} ${g[3].some(i=>i[0]&&i[0]==av)?'act':''}"><button class="ni gh" onclick="tg('${g[0]}',this)">${ic(g[2])}${g[1]}<svg class="i chv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="sub">${g[3].map(i=>`<button class="ni ${i[0]&&i[0]==av?'on':''}" onclick="${i[2]}">${i[1]}${i[4]?`<span class="nb">${i[4]}</span>`:''}</button>`).join('')}</div></div>`).join('')}${can('cli')?dn(['cli','Clientes','user',"go('cli')"]):''}${can('rep')?dn(['rep','Reportes','chart',"go('rep')"]):''}${can('cortes')||can('usr')?dn(['bit','Bitácora','list',"go('bit')"]):''}</nav><div class="sf"><button class="ni" onclick="tema()">${ic('theme')}Tema claro / oscuro</button>${S.u.role=='admin'?`<button class="ni" onclick="bkM()">${ic('dl')}Respaldo de datos</button>`:''}<button class="ni" onclick="document.querySelectorAll('.sb,.bk').forEach(e=>e.classList.remove('open'));rsM()">${ic(RS.mode=='tx'?'phone':'qr')}${RS.mode=='tx'?'Este celular es escáner':RS.on?'Escáner con celular (activo)':'Escáner con celular'}</button><button class="ni" onclick="pinM()">${ic('lock')}Cambiar mi PIN</button><button class="ni" onclick="logout()">${ic('out')}Salir</button><div class="syw">${syPill()}</div></div></aside><div class="bk" onclick="menuT()"></div><section class="mn"><div class="tbar"><span class="td mu">${tday()}</span>${syPill()}<div class="uch"><div class="av">${ini(S.u.name)}</div><div><b>${esc(S.u.name)}</b><span class="mu">${esc(rn)}</span></div></div>${(window.impB||String)()}${rsB()}${bellB()}</div><div class="mh"><div class="av">${ini(S.u.name)}</div><div class="mt"><small>${esc(rn)}</small><b>${esc(S.u.name)}</b></div><button class="b ib" onclick="menuT()" title="Menú" aria-label="Abrir menú">${ic('list')}</button>${(window.impB||String)()}${rsB()}${bellB()}</div><div class="msy">${syPill()}</div>${S.page?`<div class="pgb"><button class="b" onclick="cl()">${ic('back')}Volver</button></div><div class="pgc">${S.page}</div>`:(V[v]||homeV)()}</section><nav class="bn">${bn}</nav>`;
 if(v=='caja'&&S.sh&&!S.page){const q=$('#q');q.oninput=()=>{S.q=q.value;plist()};q.onkeydown=e=>{if(e.key=='Enter')scan(q.value.trim())};plist();cartR();if(innerWidth>820)q.focus()}
 if(v=='ingN'&&!S.page){S.iq='';iplist();ingR();$('#iq').focus()}}
 /* Acceso: inicio, turno, usuarios y roles */
@@ -2638,7 +2639,7 @@ G.impV = () => {
 G.c2Modo = v => { modoImp = v === 'validar' ? 'validar' : 'importar'; };
 G.c2Diarias = v => { incluirDiarias = !!v; };
 const prog = (p, txt) => { const b = $('#c2_prog'); if (!b) return; b.hidden = false; b.querySelector('i').style.width = Math.round(p * 100) + '%'; $('#c2_progt').textContent = txt; };
-G.c2Files = inp => { const fs = [...inp.files]; inp.value = ''; if (fs.length) c2Imp(fs); };
+G.c2Files = inp => { const fs = [...inp.files]; inp.value = ''; if (fs.length) return c2Imp(fs); };
 G.c2Una = t => { const i = $('#c2_una'); i.dataset.t = t; i.click(); };
 G.c2UnaGo = inp => { const f = inp.files[0], t = inp.dataset.t; inp.value = ''; if (f && t) c2Imp([f], t); };
 async function c2Imp(files, forzar) {
@@ -3437,12 +3438,165 @@ G.c2Files = async inp => {
     catch (e) { toast('No se pudo abrir ' + f.name + ': ' + e.message); }
   }
   toast(`ZIP abierto: ${out.length} archivo(s) CSV`);
-  if (out.length) _c2Files({ files: out, value: '' });
+  if (out.length) return _c2Files({ files: out, value: '' });
 };
 
 /* inicio */
 CF(); migRoles();
 setTimeout(() => { try { lotAvisos(); } catch (e) { } }, 4000);
+})();
+
+/* =====================================================================
+   ERP v10 · Botón «Importar» y datos del caso en todos los módulos
+   - Botón en la barra superior (junto a la campana) para quien tiene el permiso
+     «Datos». Un solo paso: ZIP del caso, CSV sueltos o respaldo del ERP (.json).
+     Usa el importador compartido (v8/v9) y la restauración de respaldo (bkM).
+   - Tarjeta «Dónde ver los datos» en Importar datos: cada módulo, sus tablas y
+     un botón para abrirlo.
+   - Los paneles de Inventario del Dashboard de fugas (Ubicación, Mermas,
+     Resultado) usan las tablas del caso cuando el mes elegido no tiene
+     operación propia: quiebres, inventario, reposición, mermas, conteos,
+     ventas y gastos. Antes esas tablas se cargaban pero ningún panel las leía.
+   ===================================================================== */
+(function () {
+'use strict';
+const G = window, Q = s => document.querySelector(s), E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+  sum = (a, f) => a.reduce((t, x) => t + (f ? f(x) : x), 0), R2 = n => Math.round((n + 1e-9) * 100) / 100;
+const MES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+/* ---------------- módulos que usan los datos ---------------- */
+const MODS = [
+  { m: 'Compras › Conciliación y pagos', v: 'conc', p: 'prov|rep', t: ['proveedores', 'catalogo', 'ordenes_y_recepciones', 'facturas_proveedor', 'pagos_proveedor'] },
+  { m: 'Personal › Personal y planilla', v: 'pers', p: 'pers', t: ['empleados', 'planilla_mensual'] },
+  { m: 'Dashboard de fugas › Caja', v: 'fug', p: 'rep|din', t: ['cierres_caja'] },
+  { m: 'Dashboard de fugas › Tarjetas', v: 'fug', p: 'rep|din', t: ['liquidacion_tarjetas'] },
+  { m: 'Dashboard de fugas › Fiado', v: 'fug', p: 'rep|din', t: ['cxc_movimientos', 'cxc_antiguedad_mensual'] },
+  { m: 'Dashboard de fugas › Ubicación', v: 'fug', p: 'rep|din', t: ['quiebres_mensual', 'inventario_mensual', 'reposicion_mensual', 'ventas_diarias'] },
+  { m: 'Dashboard de fugas › Mermas', v: 'fug', p: 'rep|din', t: ['mermas', 'conteos_fisicos', 'ventas_mensual_sku'] },
+  { m: 'Dashboard de fugas › Resultado', v: 'fug', p: 'rep|din', t: ['ventas_diarias', 'ventas_mensual_sku', 'mermas', 'gastos_operativos'] },
+  { m: 'Dashboard de fugas › Proveedores y Personal', v: 'fug', p: 'rep|din', t: ['pagos_proveedor', 'planilla_mensual'] }
+];
+const okT = t => { try { return ERP.estadoCarga()[t].filas > 0; } catch (e) { return false; } };
+function dondeHtml() {
+  if (!G.ERP) return '';
+  const y = anioCaso();
+  return `<div class="l c2l"><h3>Dónde ver los datos</h3><p class="mu" style="font-size:13px">Cada módulo lee las tablas importadas. ${y ? `Los datos son de ${y}: en el Dashboard de fugas elija un mes de ${y}.` : ''}</p>
+  <div class="mvt"><table class="tb"><tr><th>Módulo<th>Tablas<th>Estado<th></tr>${MODS.map(x => { const f = x.t.filter(okT), st = f.length === x.t.length ? '<span class="bd ok">Con datos</span>' : f.length ? `<span class="bd w">Parcial (${f.length} de ${x.t.length})</span>` : '<span class="bd mu2">Sin datos</span>';
+    return `<tr><td><b>${E(x.m)}</b><td style="font-size:12.5px">${x.t.map(t => `<span class="${okT(t) ? '' : 'mu'}">${t}</span>`).join(', ')}<td>${st}<td>${f.length && cn(x.p) ? `<button class="b" onclick="impVer('${x.v}')">Abrir</button>` : ''}</tr>`; }).join('')}</table></div></div>`;
+}
+G.impVer = v => { if (v === 'fug') { const y = anioCaso(), hoyM = new Date().toLocaleDateString('sv-SE').slice(0, 7); if (y && !String(S.fm || '').startsWith(String(y))) S.fm = `${y}-12`; void hoyM; } go(v); };
+const _impV = G.impV;
+G.impV = function () {
+  const h = _impV.apply(this, arguments);
+  const i = h.indexOf('<div class="c2g">');
+  return i < 0 ? h : h.slice(0, i) + `<div id="c4_donde">${dondeHtml()}</div>` + h.slice(i);
+};
+
+/* ---------------- botón Importar (barra superior) ---------------- */
+G.impB = () => S.u && cn('datos') ? `<button class="rsbtn" onclick="impTodo()" title="Importar datos" aria-label="Importar datos">${ic('upl')}</button>` : '';
+let crearCat = false;
+G.impTodo = () => {
+  if (!cn('datos')) return toast('Su rol no puede importar datos');
+  S.hl = S.v;
+  modal(`<h3>Importar datos</h3><p class="mu">Elija el ZIP del caso, varios CSV o un respaldo del ERP (.json). Cada archivo se reconoce por su nombre, se valida y se carga en el orden correcto. Los errores quedan en la bitácora de importación.</p>
+  <label class="drop c2drop" for="c4_f"><span class="ic2">${ic('upl')}</span><span><b>Toque para elegir los archivos o arrástrelos aquí</b><small>ZIP · CSV · respaldo .json</small></span><input type="file" id="c4_f" accept=".zip,application/zip,.csv,text/csv,.json,application/json" multiple onchange="impTodoGo(this)"></label>
+  <div class="c2modo"><label><input type="checkbox" checked onchange="c2Diarias(this.checked)"> <span>Incluir ventas diarias por producto (≈90 mil filas; solo quedan en este equipo)</span></label>
+  ${ad() ? `<label><input type="checkbox" ${crearCat ? 'checked' : ''} onchange="impCat(this.checked)"> <span>Crear también en el inventario los productos y proveedores del catálogo (solo si son datos reales de la tienda)</span></label>` : ''}</div>
+  <p class="mu" style="font-size:12.5px">Al terminar se abre Administración › Importar datos con el resultado de cada archivo y los módulos donde ya puede ver los datos.</p>
+  <div class="ac"><button class="b" onclick="cl()">Cancelar</button></div>`);
+};
+G.impCat = v => { crearCat = !!v; };
+G.impTodoGo = async inp => {
+  const fs = [...inp.files]; inp.value = ''; if (!fs.length) return;
+  const js = fs.filter(f => /\.json$/i.test(f.name)), rest = fs.filter(f => !/\.json$/i.test(f.name));
+  if (js.length) {
+    if (rest.length) toast('El respaldo .json se restaura aparte; los demás archivos se importan');
+    if (!rest.length) { if (!S.u || S.u.role !== 'admin') return toast('Solo el administrador restaura respaldos'); cl(); bkM(); setTimeout(() => bkUp({ files: [js[0]], value: '' }), 50); return; }
+  }
+  cl(); go('imp');
+  await G.c2Files({ files: rest, value: '' });
+  if (crearCat && ad() && (okT('catalogo') || okT('proveedores'))) {
+    const res = (Q('#c2_res') || {}).innerHTML || '';
+    try { await G.c2AlErpGo(); } catch (e) { console.error(e); }
+    const r = Q('#c2_res'); if (r && res) r.innerHTML = res + `<p class="nt d3f"><span>Productos y proveedores del catálogo creados en el inventario (los que ya existían no se tocaron).</span></p>`;
+  }
+  await cargar(true);
+  const el = Q('#c4_donde'); if (el) { el.innerHTML = dondeHtml(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+};
+
+/* ---------------- datos del caso para Inventario ---------------- */
+const TI = ['catalogo', 'ventas_diarias', 'ventas_mensual_sku', 'mermas', 'conteos_fisicos', 'inventario_mensual', 'reposicion_mensual', 'quiebres_mensual', 'gastos_operativos'];
+const D = {}; let CARGA = null;
+async function cargar(force) {
+  if (CARGA && !force) return CARGA;
+  CARGA = (async () => {
+    if (!G.ERP) await new Promise(r => document.addEventListener('erp:listo', r, { once: true }));
+    for (const t of TI) D[t] = okT(t) ? await ERP.datos(t) : [];
+  })();
+  return CARGA;
+}
+document.addEventListener('erp:listo', () => { cargar(); ERP.on('importado', () => { cargar(true).then(() => { if (S.v === 'fug' && !S.page) go('fug'); if (S.v === 'imp' && !S.page) { const el = Q('#c4_donde'); if (el) el.innerHTML = dondeHtml(); } }); }); });
+function anioCaso() { const v = D.ventas_diarias || []; if (v.length) return +String(v[v.length - 1].fecha).slice(0, 4); try { const R = G.D3 && G.D3.revisar(); if (R && R.caja.length) return +String(R.caja[0].fecha).slice(0, 4); } catch (e) { } return 0; }
+const mesN = ctx => +ctx.mes.slice(5, 7), yOf = ctx => +ctx.mes.slice(0, 4);
+/* el mes usa datos del caso si es del año del caso y la tienda no tiene operación propia ese mes */
+function usaCaso(ctx) {
+  const y = anioCaso(); if (!y || yOf(ctx) !== y) return false;
+  let v = 0; try { v = ventasMes(ctx.mes).v; } catch (e) { }
+  return !(v > 0);
+}
+const nota = ctx => `<p class="mu" style="font-size:12px;margin-top:10px">Datos importados del caso (${yOf(ctx)}). Este mes no tiene operación registrada en la caja.</p>`;
+const cat = () => new Map((D.catalogo || []).map(p => [p.sku, p]));
+function rendUbi(ctx) {
+  const m = mesN(ctx), Qb = (D.quiebres_mensual || []).filter(r => r.mes === m).sort((a, b) => b.venta_perdida_estimada - a.venta_perdida_estimada), inv = new Map((D.inventario_mensual || []).filter(r => r.mes === m).map(r => [r.sku, r])), rep = (D.reposicion_mensual || []).filter(r => r.mes === m);
+  const ven = sum((D.ventas_diarias || []).filter(r => r.mes === m), r => r.venta_bruta), lost = sum(Qb, r => r.venta_perdida_estimada), pv = ven + lost > 0 ? Math.round(lost / (ven + lost) * 1000) / 10 : 0, C = cat();
+  const conBod = Qb.filter(r => (inv.get(r.sku) || {}).stock_bodega > 0), lostBod = sum(conBod, r => r.venta_perdida_estimada);
+  const byCat = {}; Qb.forEach(r => { const k = (C.get(r.sku) || {}).categoria || 'Sin categoría'; byCat[k] = (byCat[k] || 0) + r.venta_perdida_estimada; }); const BC = Object.entries(byCat).sort((a, b) => b[1] - a[1]), mx = BC.length ? BC[0][1] : 0;
+  const estado = !Qb.length ? 'verde' : pv >= 3 ? 'rojo' : pv >= 1 ? 'amarillo' : 'verde';
+  return { estado, titular: Qb.length ? `Se dejaron de vender unos ${ctx.m(lost)} porque el producto no estaba en la góndola (${pv}% de lo vendido); ${ctx.m(lostBod)} de eso sí había en bodega.` : 'No hubo quiebres registrados este mes.',
+    html: `<div class="kp kp3"><div class="k"><small>Venta no realizada</small><b>${ctx.m(lost)}</b></div><div class="k"><small>Productos con quiebre</small><b>${Qb.length}</b></div><div class="k"><small>Reposición bodega → sala</small><b>${ctx.fq(sum(rep, r => r.lineas))} líneas</b><span class="mu" style="font-size:12px;display:block">${ctx.fq(Math.round(sum(rep, r => r.metros_estimados)))} m recorridos</span></div></div>
+    <h4>Venta no realizada por producto</h4>${Qb.length ? `<div class="mvt"><table class="tb"><tr><th>Producto<th style="text-align:right">Días sin producto<th style="text-align:right">Unidades<th style="text-align:right">No vendido</tr>${Qb.slice(0, 10).map(r => `<tr><td>${ctx.esc(r.nombre)}${(inv.get(r.sku) || {}).stock_bodega > 0 ? `<br><span class="mu">Había ${ctx.fq((inv.get(r.sku) || {}).stock_bodega)} en bodega</span>` : ''}<td style="text-align:right">${r.dias_con_quiebre}<td style="text-align:right">${ctx.fq(r.unidades_no_vendidas)}<td style="text-align:right">${ctx.m(r.venta_perdida_estimada)}</tr>`).join('')}</table></div>` : '<p class="mu">Sin quiebres.</p>'}
+    <h4>Por categoría</h4>${BC.map(([k, v]) => `<div class="frow"><span>${ctx.esc(k)}</span><span class="fbar"><i style="width:${mx ? v / mx * 100 : 0}%"></i></span><b>${ctx.m(v)}</b></div>`).join('') || '<p class="mu">—</p>'}${nota(ctx)}` };
+}
+const tipoMer = mo => /venc|caduc/i.test(mo) ? 'ven' : /daño|dañ|rotur|quebr/i.test(mo) ? 'dan' : 'aju';
+function merMes(m) {
+  const C = cat(), out = { tot: { ven: 0, dan: 0, aju: 0 }, cat: {}, mot: {} }, add = (k, cg, v) => { out.tot[k] += v; const c = out.cat[cg] = out.cat[cg] || { ven: 0, dan: 0, aju: 0 }; c[k] += v; };
+  (D.mermas || []).filter(r => r.mes === m).forEach(r => { const k = tipoMer(r.motivo); add(k, r.categoria || 'Sin categoría', r.costo_total); out.mot[r.motivo] = (out.mot[r.motivo] || 0) + r.costo_total; });
+  const cf = (D.conteos_fisicos || []).filter(r => r.mes_conteo === m), neg = -sum(cf.filter(r => r.valor_diferencia < 0), r => r.valor_diferencia);
+  cf.filter(r => r.valor_diferencia < 0).forEach(r => add('aju', (C.get(r.sku) || {}).categoria || 'Sin categoría', -r.valor_diferencia));
+  out.conteo = { n: cf.length, neg, pos: sum(cf.filter(r => r.valor_diferencia > 0), r => r.valor_diferencia) };
+  out.t = R2(out.tot.ven + out.tot.dan + out.tot.aju); return out;
+}
+const costoMes = m => sum((D.ventas_mensual_sku || []).filter(r => r.mes === m), r => r.costo_iva_incl) / 1.13;
+function rendMer(ctx) {
+  const m = mesN(ctx), M = merMes(m), c = costoMes(m), pr = c > 0 ? Math.round(M.t / c * 1000) / 10 : 0, C = Object.entries(M.cat).sort((a, b) => (b[1].ven + b[1].dan + b[1].aju) - (a[1].ven + a[1].dan + a[1].aju));
+  const T = []; for (let i = Math.max(1, m - 5); i <= m; i++) T.push({ i, t: merMes(i).tot }); const mx = Math.max(0, ...T.map(z => z.t.ven + z.t.dan + z.t.aju));
+  const estado = !M.t ? 'verde' : pr >= 2 ? 'rojo' : pr >= 1 ? 'amarillo' : 'verde';
+  return { estado, titular: M.t ? `Se perdieron ${ctx.m(M.t)} en mercadería: ${ctx.m(M.tot.ven)} por vencimiento, ${ctx.m(M.tot.dan)} por daños y ${ctx.m(M.tot.aju)} en otros ajustes y conteos.` : 'No hubo mermas registradas este mes.',
+    html: `<div class="kp kp3"><div class="k"><small>Vencimiento</small><b>${ctx.m(M.tot.ven)}</b></div><div class="k"><small>Daños</small><b>${ctx.m(M.tot.dan)}</b></div><div class="k"><small>Ajustes y conteos</small><b>${ctx.m(M.tot.aju)}</b></div></div><p class="mu" style="font-size:13px">${c > 0 ? `Equivale al ${pr}% del costo de lo vendido. Arriba de 2% es urgente.` : 'Valores al costo.'}${M.conteo.n ? ` Conteo físico del mes: ${M.conteo.n} productos, faltantes ${ctx.m(M.conteo.neg)} y sobrantes ${ctx.m(M.conteo.pos)}.` : ''}</p>
+    <h4>Por categoría</h4>${C.length ? `<div class="mvt"><table class="tb"><tr><th>Categoría<th style="text-align:right">Vencimiento<th style="text-align:right">Daños<th style="text-align:right">Ajustes<th style="text-align:right">Total</tr>${C.map(([k, x]) => `<tr><td>${ctx.esc(k)}<td style="text-align:right">${ctx.m(x.ven)}<td style="text-align:right">${ctx.m(x.dan)}<td style="text-align:right">${ctx.m(x.aju)}<td style="text-align:right"><b>${ctx.m(x.ven + x.dan + x.aju)}</b></tr>`).join('')}</table></div>` : '<p class="mu">Sin mermas.</p>'}
+    <h4>Por motivo</h4>${Object.entries(M.mot).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="frow"><span>${ctx.esc(k)}</span><b>${ctx.m(v)}</b></div>`).join('') || '<p class="mu">—</p>'}
+    <h4>Últimos 6 meses</h4>${T.map(z => `<div class="frow"><span>${MES[z.i - 1]}</span><span class="fbar fst">${['ven', 'dan', 'aju'].map(k => `<i class="${k}" style="width:${mx > 0 ? z.t[k] / mx * 100 : 0}%"></i>`).join('')}</span><b>${ctx.m(z.t.ven + z.t.dan + z.t.aju)}</b></div>`).join('')}<p class="flg"><span><i class="ven"></i>Vencimiento</span><span><i class="dan"></i>Daños</span><span><i class="aju"></i>Ajustes y conteos</span></p>${nota(ctx)}` };
+}
+function resCaso(y, m) {
+  const v = sum((D.ventas_diarias || []).filter(r => r.mes === m), r => r.venta_neta_sin_iva), c = costoMes(m), me = merMes(m).t, g = sum((D.gastos_operativos || []).filter(r => r.mes === m), r => r.monto), u = R2(v - c - me);
+  const key = `${y}-${String(m).padStart(2, '0')}`, rr = (db.resumen_mensual || []).find(x => x.mes == key), e = rr && rr.esperado != null && rr.esperado !== '' ? +rr.esperado : null;
+  return { key, v, c, me, g, u, uo: R2(u - g), e, d: e == null ? null : R2(u - e), cu: e ? u / e * 100 : null };
+}
+function rendRes(ctx) {
+  const y = yOf(ctx), m = mesN(ctx), r = resCaso(y, m), e = ad() || can('rep'), estado = r.e == null ? 'gris' : r.cu >= 100 ? 'verde' : r.cu >= 90 ? 'amarillo' : 'rojo';
+  return { estado, titular: r.e == null ? `La utilidad bruta del mes fue ${ctx.m(r.u)}; después de gastos de operación, ${ctx.m(r.uo)}. Escriba la utilidad esperada para compararla.` : r.d >= 0 ? `La utilidad (${ctx.m(r.u)}) superó lo esperado por ${ctx.m(r.d)}.` : `La utilidad (${ctx.m(r.u)}) quedó ${ctx.m(-r.d)} por debajo de lo esperado (${Math.round(r.cu)}% de la meta).`,
+    html: `<table class="tb"><tr><td>Ventas sin IVA<td style="text-align:right">${ctx.m(r.v)}</tr><tr><td>− Costo de lo vendido<td style="text-align:right">${ctx.m(r.c)}</tr><tr><td>− Mermas y faltantes de conteo<td style="text-align:right">${ctx.m(r.me)}</tr><tr><td><b>Utilidad bruta del mes</b><td style="text-align:right"><b>${ctx.m(r.u)}</b></tr><tr><td>− Gastos de operación<td style="text-align:right">${ctx.m(r.g)}</tr><tr><td><b>Utilidad de operación</b><td style="text-align:right"><b>${ctx.m(r.uo)}</b></tr><tr><td>Utilidad esperada<td style="text-align:right">${r.e == null ? '—' : ctx.m(r.e)}${e ? ` <button class="b" onclick="resM('${r.key}')">${r.e == null ? 'Escribir' : 'Cambiar'}</button>` : ''}</tr>${r.e != null ? `<tr><td>Diferencia<td style="text-align:right;color:${r.d < 0 ? 'var(--er)' : 'var(--ok)'}"><b>${r.d > 0 ? '+' : ''}${ctx.m(r.d)}</b></tr>` : ''}</table>
+    <h4>Meses de ${y}</h4><div class="mvt"><table class="tb"><tr><th>Mes<th style="text-align:right">Ventas<th style="text-align:right">Utilidad bruta<th style="text-align:right">Gastos<th style="text-align:right">Utilidad de operación</tr>${MES.map((_, i) => { const z = resCaso(y, i + 1); return z.v ? `<tr${i + 1 === m ? ' class="on"' : ''}><td>${MES[i]}<td style="text-align:right">${ctx.m(z.v)}<td style="text-align:right">${ctx.m(z.u)}<td style="text-align:right">${ctx.m(z.g)}<td style="text-align:right">${ctx.m(z.uo)}</tr>` : ''; }).join('')}</table></div>${nota(ctx)}` };
+}
+const RENDS = { ubicacion: rendUbi, mermas: rendMer, resultado: rendRes };
+Object.keys(RENDS).forEach(id => {
+  const p = FUGAS.paneles.find(x => x.id === id); if (!p) return;
+  const r0 = p.render;
+  p.render = function (ctx) { try { if (usaCaso(ctx)) return RENDS[id](ctx); } catch (e) { console.error(e); } return r0.apply(this, arguments); };
+});
+const prevME = FUGAS.mesesExtra;
+FUGAS.mesesExtra = () => { const a = prevME ? prevME() : [], y = anioCaso(); return y ? a.concat(MES.map((_, i) => `${y}-${String(i + 1).padStart(2, '0')}`)) : a; };
+G.C4 = { cargar, anioCaso, merMes, resCaso, usaCaso, D };
 })();
 
 /* QR encoder: QRCode for JavaScript (c) 2009 Kazuhiko Arase, MIT license; vendored from qrcode-terminal */
