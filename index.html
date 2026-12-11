@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="erp-build" content="2026-12-10T23:38:14Z"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="es"><head><meta charset="utf-8"><meta name="erp-build" content="2026-12-11T00:24:33Z"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Súper La Ceiba · ERP</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22170%20118%20684%20784%22%3E%3Cg%20fill%3D%22%23143d35%22%3E%3Ccircle%20cx%3D%22512%22%20cy%3D%22332%22%20r%3D%22196%22/%3E%3Ccircle%20cx%3D%22363%22%20cy%3D%22503%22%20r%3D%22156%22/%3E%3Ccircle%20cx%3D%22661%22%20cy%3D%22503%22%20r%3D%22156%22/%3E%3Ccircle%20cx%3D%22512%22%20cy%3D%22505%22%20r%3D%22182%22/%3E%3Cpath%20d%3D%22M487%20600h50v190l108%2095H380l107-95z%22/%3E%3C/g%3E%3Ccircle%20cx%3D%22535%22%20cy%3D%22284%22%20r%3D%2243%22%20fill%3D%22%23e9a13b%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -335,6 +335,14 @@ svg.lgo{color:var(--lgo);display:block;width:auto;height:100%}
 @media(max-width:820px){.sb{top:0;bottom:0;left:0;border-radius:0 24px 24px 0;width:min(320px,86vw)}.mh .lgo{height:30px}}
 @media(prefers-reduced-motion:reduce){.sb,.sb.open{transition:none}}
 .mlg{display:flex;height:34px;flex:none}.mlg svg.lgo{height:34px}
+/* v12 · datos importados relacionados con los módulos */
+.c6c{margin-top:14px}
+.c6c h4{margin:6px 0 6px;font-size:14px}
+.c6c .mvt{max-height:460px}
+.c6c .mvt .tb td small{font-size:11.5px}
+.c6g{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+@media(max-width:1100px){.c6g{grid-template-columns:1fr}}
+.c6av{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;border-left:4px solid var(--wr)}
 </style></head><body>
 <div id="app"><p style="padding:24px">Cargando el sistema…</p></div><div id="md"></div><div id="ts" role="status" aria-live="polite"></div><div id="print"></div><div id="np" hidden></div><div id="scv"></div><div id="pinv"></div><style id="pg"></style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -3643,6 +3651,233 @@ function LSV(cls) {
   }
   marca(); setInterval(marca, 15000);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { const s = document.querySelector('.sb.open'); if (s && !document.querySelector('#md.open,.md.open')) menuT(); } });
+})();
+
+/* =====================================================================
+   ERP v12 · Relación de los datos importados con los módulos del ERP
+   Antes, las 20 tablas importadas solo se leían en Conciliación, Personal
+   y el Dashboard de fugas; las pantallas de operación (Inventario,
+   Ubicaciones, Movimientos, Proveedores, Fiado, Arqueos, Tarjetas,
+   Reportes y Usuarios) seguían mostrando solo los datos de demostración.
+   Este módulo las relaciona, sin reemplazar ninguna función:
+   - Catálogo → productos del ERP (reutiliza «Pasar catálogo al ERP») y,
+     para cada producto relacionado por SKU que aún no tiene movimientos:
+     existencia del último conteo (inventario_mensual) como ajuste
+     «Conteo físico importado», separada en góndola y bodega, ubicación por
+     trimestre (ubic_sala_M*) y los muebles que falten.
+   - Ubicaciones: el selector de trimestres incluye los del año importado.
+   - Proveedores: compras, pagos, recargos y saldo por proveedor.
+   - Fiado: cartera por cliente con antigüedad (cxc_antiguedad_mensual).
+   - Arqueos: cierres de caja por mes y por cajero (cierres_caja).
+   - Tarjetas: lotes por mes (liquidacion_tarjetas).
+   - Reportes: ventas del período elegido (ventas_diarias).
+   - Usuarios: empleados importados (enlace a Personal y planilla).
+   - Dashboard de fugas: abre en el último mes con datos si el mes actual
+     no tiene operación y no se ha elegido otro.
+   ===================================================================== */
+(function () {
+const G = window;
+const T6 = ['proveedores', 'empleados', 'facturas_proveedor', 'pagos_proveedor', 'cierres_caja', 'liquidacion_tarjetas', 'cxc_movimientos', 'cxc_antiguedad_mensual'];
+const D = {}; let CARGA = null, LISTO = false, tmr = null;
+const MESN = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const R2 = n => Math.round((+n || 0) * 100) / 100;
+const $m = n => (n < 0 ? '-$' : '$') + Math.abs(R2(n)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const $n = n => (+n || 0).toLocaleString('en-US');
+const ok = t => { try { const e = ERP.estadoCarga()[t]; return !!(e && e.filas > 0); } catch (e) { return false; } };
+const CD = t => (D[t] && D[t].length ? D[t] : (G.C4 && G.C4.D && G.C4.D[t]) || []);
+const anio = () => { try { return G.C4 ? G.C4.anioCaso() : 0; } catch (e) { return 0; } };
+const grp = (L, f) => { const o = {}; L.forEach(r => { const k = f(r); (o[k] = o[k] || []).push(r); }); return o; };
+const sum = (L, k) => R2(L.reduce((s, r) => s + (+(typeof k == 'function' ? k(r) : r[k]) || 0), 0));
+const card = (tit, sub, body) => `<div class="l c2l c6c"><h3>${tit}</h3>${sub ? `<p class="mu" style="font-size:13px">${sub}</p>` : ''}${body}</div>`;
+const tabla = (cab, filas, der) => `<div class="mvt"><table class="tb"><tr>${cab.map((c, i) => `<th${der && der.includes(i) ? ' style="text-align:right"' : ''}>${c}`).join('')}</tr>${filas.map(f => `<tr>${f.map((c, i) => `<td${der && der.includes(i) ? ' style="text-align:right"' : ''}>${c}`).join('')}</tr>`).join('')}</table></div>`;
+const bdg = (t, k) => `<span class="bd ${k || ''}">${t}</span>`;
+
+async function cargar(force) {
+  if (CARGA && !force) return CARGA;
+  CARGA = (async () => {
+    if (!G.ERP) await new Promise(r => document.addEventListener('erp:listo', r, { once: true }));
+    for (const t of T6) D[t] = ok(t) ? await ERP.datos(t) : [];
+    if (G.C4) await G.C4.cargar();
+    LISTO = true;
+  })();
+  return CARGA;
+}
+const VISTAS = ['prov', 'fia', 'arq', 'tar', 'rep', 'usr', 'inv', 'ubi', 'mov', 'fug'];
+function refrescar() { if (VISTAS.includes(S.v) && !S.page && !document.querySelector('.mo.open,.modal.open')) go(S.v); }
+/* las vistas piden los datos la primera vez y se vuelven a dibujar al tenerlos */
+function listo() { if (!LISTO) { cargar().then(refrescar); return false; } return true; }
+
+/* ---------------- Inventario: catálogo + conteo + ubicación ---------------- */
+const UCOL = ['ubic_sala_M1-M3', 'ubic_sala_M4-M6', 'ubic_sala_M7-M9', 'ubic_sala_M10-M12'];
+function ubiCod(s) { s = String(s || '').trim(); if (!s) return null; const mu = s.split('-')[0], n = (s.match(/N(\d+)/i) || [])[1]; return mu ? { mu, ni: +n || 1 } : null; }
+function mueNom(id) { const n = (id.match(/\d+/) || [''])[0].replace(/^0+/, ''), t = id[0].toUpperCase(); return (t == 'P' ? 'Pasillo ' : t == 'G' ? 'Góndola ' : t == 'R' ? 'Refrigerador ' : t == 'C' ? 'Congelador ' : t == 'E' ? 'Exhibidor ' : 'Mueble ') + (n || id); }
+function pendientes() {
+  const C = CD('catalogo'); if (!C.length) return { faltan: 0, sinConteo: [] };
+  const faltan = C.filter(c => !db.products.some(p => p.code === String(c.codigo_barras || c.sku) || (p.sku && p.sku === c.sku))).length;
+  const conMov = new Set(db.moves.map(m => m.code));
+  const sinConteo = db.products.filter(p => p.sku && !p.c6 && !conMov.has(p.code) && !(p.stock > 0) && C.some(c => c.sku === p.sku));
+  return { faltan, sinConteo };
+}
+let enCurso = false;
+async function vincular(manual) {
+  if (enCurso || !S.u || !ad()) return 0;
+  await cargar(); const C = CD('catalogo'); if (!C.length) return 0;
+  enCurso = true;
+  try {
+    if (pendientes().faltan && G.c2AlErpGo) await G.c2AlErpGo();
+    const y = anio(), INV = CD('inventario_mensual');
+    const ult = {}; INV.forEach(r => { const u = ult[r.sku]; if (!u || +r.mes > +u.mes) ult[r.sku] = r; });
+    const cat = new Map(C.map(c => [c.sku, c])), L = pendientes().sinConteo;
+    const M = (db.cfg.muebles || []).slice(), mm = new Map(M.map(z => [z.id, z]));
+    let n = 0, u = 0, mesU = 0;
+    for (const p of L) {
+      const c = cat.get(p.sku), r = ult[p.sku];
+      if (y && c) {
+        const ub = {};
+        UCOL.forEach((k, i) => { const x = ubiCod(c[k]); if (!x) return; ub[`${y}-T${i + 1}`] = { mu: x.mu, ni: x.ni, fr: 1, uf: +c.capacidad_en_sala || 0 };
+          const z = mm.get(x.mu); if (!z) { const nz = { id: x.mu, nom: mueNom(x.mu), niv: Math.max(4, x.ni), tipo: 'Góndola' }; mm.set(x.mu, nz); M.push(nz); } else if (x.ni > (z.niv || 0)) z.niv = x.ni; });
+        if (Object.keys(ub).length) { p.ubis = { ...(p.ubis || {}), ...ub }; u++; }
+      }
+      if (r && +r.stock_total_fisico > 0) {
+        const q = +r.stock_total_fisico, b = Math.min(q, Math.max(0, +r.stock_bodega || 0));
+        p.stock = q; mesU = Math.max(mesU, +r.mes || 0);
+        mv(p, 'ajuste', q, 'Conteo físico importado', `${MESN[+r.mes] || ''} ${y || ''} · góndola ${q - b}, bodega ${b}`.trim());
+        p.bod = b; const mr = db.moves[db.moves.length - 1]; if (mr && mr.code === p.code) mr.bq = b;
+        n++;
+      }
+      if (r || ok('inventario_mensual')) p.c6 = 1;
+    }
+    if (u) db.cfg.muebles = M.sort((a, b) => a.id.localeCompare(b.id, 'es', { numeric: true }));
+    if (L.length) {
+      blog('inv', 'Datos importados relacionados', `${n} producto(s) con existencia del conteo de ${MESN[mesU] || ''} ${y || ''} y ${u} con ubicación por trimestre`);
+      save(); if (manual || n) toast(`Inventario relacionado: ${n} producto(s) con existencia y ${u} con ubicación`);
+    }
+    return L.length;
+  } finally { enCurso = false; }
+}
+G.c6Vincular = () => vincular(true).then(() => go(S.v || 'inv'));
+
+/* aviso en Inventario cuando hay catálogo importado sin relacionar */
+const _invV = G.invV;
+G.invV = function () {
+  const h = _invV.apply(this, arguments);
+  if (!ad() || !ok('catalogo') || !listo()) return h;
+  const pd = pendientes(); if (!pd.faltan && !pd.sinConteo.length) return h;
+  const a = `<div class="l c6c c6av"><div><b>Hay datos importados sin relacionar.</b> <span class="mu">${pd.faltan ? `${$n(pd.faltan)} producto(s) del catálogo no están en el inventario` : ''}${pd.faltan && pd.sinConteo.length ? ' y ' : ''}${pd.sinConteo.length ? `${$n(pd.sinConteo.length)} producto(s) no tienen existencia ni ubicación` : ''}.</span></div><button class="b p" onclick="c6Vincular()">${ic('box')}Relacionar con el inventario</button></div>`;
+  const i = h.indexOf('</div></div>'); return i < 0 ? a + h : h.slice(0, i + 12) + a + h.slice(i + 12);
+};
+
+/* Ubicaciones: trimestres del año importado en el selector */
+if (typeof G.trimL === 'function') { const _tl = G.trimL; G.trimL = function () { const L = _tl.apply(this, arguments), y = anio(); return y ? [...new Set([1, 2, 3, 4].map(t => `${y}-T${t}`).concat(L))].sort() : L; }; }
+
+/* ---------------- Proveedores ---------------- */
+const _provV = G.provV;
+G.provV = function () {
+  const h = _provV.apply(this, arguments);
+  if (!ok('facturas_proveedor') || !listo()) return h;
+  const P = CD('proveedores'), F = CD('facturas_proveedor'), PG = CD('pagos_proveedor'), y = anio();
+  const fp = grp(F, r => r.proveedor_id), pp = grp(PG, r => r.proveedor_id), pag = new Set(PG.map(r => r.factura));
+  const ids = [...new Set(P.map(p => p.proveedor_id).concat(Object.keys(fp)))].sort();
+  let T = [0, 0, 0, 0, 0];
+  const filas = ids.map(id => {
+    const p = P.find(x => x.proveedor_id === id) || {}, f = fp[id] || [], g = pp[id] || [];
+    const tot = sum(f, 'total'), pagado = sum(g, 'monto_pagado'), rec = sum(g, 'recargo_por_mora'), pend = sum(f.filter(r => !pag.has(r.factura)), 'total'), tarde = g.filter(r => +r.dias_despues_del_vencimiento > 0).length;
+    T = [T[0] + f.length, T[1] + tot, T[2] + pagado, T[3] + rec, T[4] + pend];
+    return [`<b>${esc(p.proveedor || id)}</b><br><small class="mu">${id} · crédito ${p.plazo_credito_dias == null ? '—' : p.plazo_credito_dias + ' días'} · entrega ${p.tiempo_entrega_prometido_dias == null ? '—' : p.tiempo_entrega_prometido_dias + ' días'}</small>`, $n(f.length), $m(tot), $m(pagado), rec ? bdg($m(rec), 'w') : '$0.00', pend ? `<b>${$m(pend)}</b>` : '$0.00', tarde ? bdg(`${tarde} de ${g.length}`, tarde / Math.max(1, g.length) > .3 ? 'z' : 'w') : `0 de ${g.length}`];
+  });
+  filas.push(['<b>Total</b>', `<b>${$n(T[0])}</b>`, `<b>${$m(T[1])}</b>`, `<b>${$m(T[2])}</b>`, `<b>${$m(T[3])}</b>`, `<b>${$m(T[4])}</b>`, '']);
+  return h + card(`Compras importadas ${y || ''}`, `Facturas y pagos del archivo importado, por proveedor. El detalle (orden ↔ recepción ↔ factura) está en <a href="#" onclick="go('conc');return false">Conciliación y pagos</a>.`,
+    tabla(['Proveedor', 'Facturas', 'Comprado', 'Pagado', 'Recargos por mora', 'Sin pagar', 'Pagos tarde'], filas, [1, 2, 3, 4, 5, 6]));
+};
+
+/* ---------------- Fiado ---------------- */
+const _fiaV = G.fiaV;
+G.fiaV = function () {
+  const h = _fiaV.apply(this, arguments);
+  if (!(ok('cxc_antiguedad_mensual') || ok('cxc_movimientos')) || !listo()) return h;
+  const A = CD('cxc_antiguedad_mensual'), MV = CD('cxc_movimientos'), y = anio();
+  const mU = A.reduce((s, r) => Math.max(s, +r.mes || 0), 0), U = A.filter(r => +r.mes === mU);
+  const mc = grp(MV, r => r.cliente), cli = [...new Set(U.map(r => r.cliente).concat(Object.keys(mc)))];
+  const fil = cli.map(c => { const a = U.find(r => r.cliente === c) || {}, m = mc[c] || [], v = sum(m.filter(r => /cr[eé]dito|venta/i.test(r.tipo)), 'monto'), ab = Math.abs(sum(m.filter(r => !/cr[eé]dito|venta/i.test(r.tipo)), 'monto'));
+    return { c, b: [+a['0_30_dias'] || 0, +a['31_60_dias'] || 0, +a['61_90_dias'] || 0, +a['mas_de_90_dias'] || 0], t: +a.saldo_total || 0, v, ab }; }).sort((a, b) => b.t - a.t);
+  const TT = [0, 1, 2, 3].map(i => sum(fil, r => r.b[i])), tot = sum(fil, 't');
+  const filas = fil.map(r => [`<b>${esc(r.c)}</b>`, $m(r.v), $m(r.ab), r.b[0] ? $m(r.b[0]) : '—', r.b[1] ? $m(r.b[1]) : '—', r.b[2] ? bdg($m(r.b[2]), 'w') : '—', r.b[3] ? bdg($m(r.b[3]), 'z') : '—', `<b>${$m(r.t)}</b>`, r.b[2] + r.b[3] > 0 ? bdg('Más de 60 días: no fiar', 'z') : r.t > 0 ? bdg('Al día', 'ok') : bdg('Sin saldo')]);
+  filas.push(['<b>Total</b>', `<b>${$m(sum(fil, 'v'))}</b>`, `<b>${$m(sum(fil, 'ab'))}</b>`, `<b>${$m(TT[0])}</b>`, `<b>${$m(TT[1])}</b>`, `<b>${$m(TT[2])}</b>`, `<b>${$m(TT[3])}</b>`, `<b>${$m(tot)}</b>`, '']);
+  return h + card(`Cartera de fiado importada · ${MESN[mU] || ''} ${y || ''}`, `${$n(cli.length)} cliente(s). Ventas al crédito y abonos del año (cxc_movimientos) y saldo por antigüedad al cierre de ${MESN[mU] || 'mes'} (cxc_antiguedad_mensual). La revisión mes a mes está en el Dashboard de fugas › Fiado.`,
+    tabla(['Cliente', 'Fiado en el año', 'Abonos', '0–30 días', '31–60', '61–90', 'Más de 90', 'Saldo', 'Estado'], filas, [1, 2, 3, 4, 5, 6, 7]));
+};
+
+/* ---------------- Arqueos (cierres de caja) ---------------- */
+const _arqV = G.arqV;
+G.arqV = function () {
+  const h = _arqV.apply(this, arguments);
+  if (!ok('cierres_caja') || !listo()) return h;
+  const y = anio(), C = CD('cierres_caja').map(r => { const esp = R2(+r.fondo_inicial + +r.ventas_efectivo - +r.retiros_y_gastos_registrados); return { ...r, esp, dif: R2(+r.efectivo_contado - esp) }; });
+  const fal = L => sum(L.filter(r => r.dif < 0), r => -r.dif), sob = L => sum(L.filter(r => r.dif > 0), 'dif');
+  const pm = grp(C, r => +r.mes || +String(r.fecha).slice(5, 7));
+  const fm = Object.keys(pm).sort((a, b) => a - b).map(k => { const L = pm[k]; return [`${MESN[k]}`, $n(L.length), $n(L.filter(r => r.dif < 0).length), fal(L) ? bdg($m(fal(L)), fal(L) > 50 ? 'z' : 'w') : '$0.00', $m(sob(L)), $m(sum(L, 'dif')), $n(sum(L, 'anulaciones_cantidad')), $m(sum(L, 'anulaciones_monto'))]; });
+  fm.push(['<b>Año</b>', `<b>${$n(C.length)}</b>`, `<b>${$n(C.filter(r => r.dif < 0).length)}</b>`, `<b>${$m(fal(C))}</b>`, `<b>${$m(sob(C))}</b>`, `<b>${$m(sum(C, 'dif'))}</b>`, `<b>${$n(sum(C, 'anulaciones_cantidad'))}</b>`, `<b>${$m(sum(C, 'anulaciones_monto'))}</b>`]);
+  const pc = grp(C, r => r.cajero), fc = Object.entries(pc).map(([c, L]) => ({ c, L, f: fal(L) })).sort((a, b) => b.f - a.f)
+    .map(({ c, L, f }) => [`<b>${esc(c)}</b><br><small class="mu">${[...new Set(L.map(r => r.caja))].join(', ')} · ${[...new Set(L.map(r => r.turno))].join('/')}</small>`, $n(L.length), $n(L.filter(r => r.dif < 0).length), f ? bdg($m(f), f > 100 ? 'z' : 'w') : '$0.00', $m(sum(L, 'dif')), $n(sum(L, 'anulaciones_cantidad'))]);
+  return h + card(`Cierres de caja importados ${y || ''}`, `${$n(C.length)} turno(s) de cierres_caja. Lo esperado se recalcula: fondo + ventas en efectivo − retiros y gastos, y la diferencia es lo contado − lo esperado. El análisis por mes está en el Dashboard de fugas › Caja.`,
+    `<div class="c6g"><div><h4>Por mes</h4>${tabla(['Mes', 'Turnos', 'Con faltante', 'Faltante', 'Sobrante', 'Neto', 'Anulaciones', 'Monto anulado'], fm, [1, 2, 3, 4, 5, 6, 7])}</div><div><h4>Por cajero</h4>${tabla(['Cajero', 'Turnos', 'Con faltante', 'Faltante', 'Neto', 'Anulaciones'], fc, [1, 2, 3, 4, 5])}</div></div>`);
+};
+
+/* ---------------- Tarjetas ---------------- */
+const _tarV = G.tarV;
+G.tarV = function () {
+  const h = _tarV.apply(this, arguments);
+  if (!ok('liquidacion_tarjetas') || !listo()) return h;
+  const y = anio(), L = CD('liquidacion_tarjetas'), pm = grp(L, r => +r.mes || +String(r.fecha_venta).slice(5, 7));
+  const fila = (t, X, b) => { const w = v => b ? `<b>${v}</b>` : v, dif = sum(X, 'diferencia'), pr = X.filter(r => !/deposit/i.test(r.estado) || Math.abs(+r.diferencia || 0) > .009).length, ta = [...new Set(X.map(r => +r.tasa_comision))].map(v => (v * 100).toFixed(1) + '%').join(' / ');
+    return [w(t), w($n(X.length)), ta, w($m(sum(X, 'ventas_tarjeta_sistema'))), w($m(sum(X, 'total_lote_terminal'))), w($m(sum(X, r => +r.comision + +r.iva_comision))), w($m(sum(X, 'neto_esperado'))), w($m(sum(X, 'deposito_recibido'))), Math.abs(dif) > .009 ? bdg($m(dif), 'z') : '$0.00', pr ? bdg(`${pr}`, 'w') : '0']; };
+  const filas = Object.keys(pm).sort((a, b) => a - b).map(k => fila(MESN[k], pm[k])); filas.push(fila('Año', L, 1));
+  const est = Object.entries(grp(L, r => r.estado || 'Sin estado')).map(([e, X]) => bdg(`${esc(e)}: ${X.length}`, /deposit/i.test(e) ? 'ok' : 'w')).join(' ');
+  return h + card(`Lotes de tarjeta importados ${y || ''}`, `${$n(L.length)} lote(s) de liquidacion_tarjetas. ${est}`,
+    tabla(['Mes', 'Lotes', 'Tasa', 'Venta en sistema', 'Total terminal', 'Comisión + IVA', 'Neto esperado', 'Depositado', 'Diferencia', 'Lotes a revisar'], filas, [1, 3, 4, 5, 6, 7, 8, 9]));
+};
+
+/* ---------------- Reportes: ventas importadas del período ---------------- */
+const _repV = G.repV;
+G.repV = function () {
+  const h = _repV.apply(this, arguments);
+  if (!ok('ventas_diarias') || !listo()) return h;
+  const [a, b] = repR(), V = CD('ventas_diarias'), y = anio(), X = V.filter(r => r.fecha >= a && r.fecha <= b);
+  if (!X.length) return h + card('Ventas importadas', `No hay ventas importadas entre ${a} y ${b}. Los datos importados son de ${y}.`, `<div class="ac"><button class="b p" onclick="S.rd1='${y}-01-01';S.rd2='${y}-12-31';go('rep')">Ver el año ${y}</button></div>`);
+  const K = ['tickets', 'venta_bruta', 'efectivo', 'tarjeta', 'transferencia', 'billetera_movil', 'fiado', 'venta_neta_sin_iva', 'iva_debito'];
+  const fila = (t, L, bb) => [bb ? `<b>${t}</b>` : t, $n(L.length)].concat(K.map((k, i) => { const v = sum(L, k); return (bb ? '<b>' : '') + (i ? $m(v) : $n(v)) + (bb ? '</b>' : ''); }));
+  const pm = grp(X, r => String(r.fecha).slice(0, 7)), filas = Object.keys(pm).sort().map(k => fila(`${MESN[+k.slice(5)]} ${k.slice(0, 4)}`, pm[k])); filas.push(fila('Total del período', X, 1));
+  return h + card(`Ventas importadas · ${a} a ${b}`, `${$n(X.length)} día(s) de ventas_diarias. Son ventas registradas fuera de este sistema, por eso no suman en los totales de arriba (que salen de las ventas hechas en la caja del ERP).`,
+    tabla(['Mes', 'Días', 'Tickets', 'Venta bruta', 'Efectivo', 'Tarjeta', 'Transferencia', 'Billetera', 'Fiado', 'Neta sin IVA', 'IVA débito'], filas, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
+};
+
+/* ---------------- Usuarios: empleados importados ---------------- */
+const _usrV = G.usrV;
+G.usrV = function () {
+  const h = _usrV.apply(this, arguments);
+  if (!ok('empleados') || !listo()) return h;
+  const E = CD('empleados');
+  const filas = E.map(e => [`<b>${esc(e.nombre)}</b><br><small class="mu">${esc(e.emp_id)}</small>`, esc(e.cargo || ''), esc(e.area || ''), esc(e.fecha_ingreso || ''), $m(e.salario_mensual_pactado), e.fecha_salida ? bdg('Salió ' + esc(e.fecha_salida), 'z') : bdg(esc(e.estado_2025 || 'Activo'), 'ok'), db.users.some(u => CP.norm(u.name) === CP.norm(e.nombre)) ? bdg('Tiene usuario', 'ok') : '<span class="mu">Sin usuario</span>']);
+  return h + card('Empleados importados', `${$n(E.length)} empleado(s) del archivo empleados. Para que un empleado use el sistema, créele un usuario con su nombre. Salarios, aguinaldo, vacaciones y liquidaciones están en <a href="#" onclick="go('pers');return false">Personal y planilla</a>.`,
+    tabla(['Empleado', 'Cargo', 'Área', 'Ingreso', 'Salario', 'Estado', 'Usuario'], filas, [4]));
+};
+
+/* ---------------- Dashboard: abrir en el último mes con datos ---------------- */
+const _fugV = G.fugV;
+G.fugV = function () {
+  if (!S.fm) { const y = anio(), hoy = new Date().toLocaleDateString('sv-SE').slice(0, 7);
+    if (y && !hoy.startsWith(String(y))) { const v = CD('ventas_diarias'), u = v.length ? String(v[v.length - 1].fecha).slice(0, 7) : `${y}-12`; let hay = false; try { hay = !!db.sales.some(s => !s.anul && String(s.t || s.fecha || '').slice(0, 7) === hoy); } catch (e) { } if (!hay) S.fm = u; } }
+  return _fugV.apply(this, arguments);
+};
+
+/* ---------------- arranque y nuevas importaciones ---------------- */
+document.addEventListener('erp:listo', () => {
+  cargar().then(() => { setTimeout(() => { if (S.u && ad() && ok('catalogo') && ok('inventario_mensual')) { const pd = pendientes(); if (pd.faltan || pd.sinConteo.length) vincular(false).then(n => { if (n) refrescar(); }); } }, 1500); });
+  /* se espera a que termine toda la importación (los archivos llegan uno por uno) */
+  const tras = () => { clearTimeout(tmr); tmr = setTimeout(() => { const pr = document.querySelector('#c2_prog'); if (pr && pr.hidden === false) return tras(); cargar(true).then(() => vincular(false)).then(refrescar); }, 2500); };
+  ERP.on('importado', tras);
+});
+G.C6 = { cargar, vincular, pendientes, D, version: '12.0' };
 })();
 
 /* QR encoder: QRCode for JavaScript (c) 2009 Kazuhiko Arase, MIT license; vendored from qrcode-terminal */
