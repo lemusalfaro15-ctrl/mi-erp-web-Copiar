@@ -8,7 +8,8 @@
 const { app, BrowserWindow, protocol, net, shell, session, Menu, dialog } = require('electron');
 const path = require('path'), fs = require('fs');
 
-const REMOTO = process.env.ERP_URL || 'https://erp-minisuper-la-esperanza.netlify.app/';
+/* Enlace privado del ERP: solo lo conoce la app (el enlace antiguo ya no se usa) */
+const REMOTO = process.env.ERP_URL || 'https://erp-tarea.netlify.app/';
 const ESPERA_MS = 6000;
 const INCLUIDA = path.join(__dirname, 'app', 'index.html');
 let win = null, fuente = '', ultimaCarga = null;
@@ -51,7 +52,6 @@ function menu() {
     { label: 'Archivo', submenu: [{ label: 'Recargar y buscar la última versión', accelerator: 'F5', click: () => win && win.reload() }, { type: 'separator' }, { role: 'quit', label: 'Salir' }] },
     { label: 'Ver', submenu: [{ role: 'resetZoom', label: 'Tamaño normal' }, { role: 'zoomIn', label: 'Acercar' }, { role: 'zoomOut', label: 'Alejar' }, { type: 'separator' }, { role: 'togglefullscreen', label: 'Pantalla completa' }] },
     { label: 'Ayuda', submenu: [
-      { label: 'Abrir en el navegador', click: () => shell.openExternal(REMOTO) },
       { label: 'Acerca de', click: () => dialog.showMessageBox(win, { type: 'info', title: NOMBRE, message: NOMBRE + ' · ERP', detail: `App de escritorio ${app.getVersion()}\nVersión del ERP abierta: ${fuente}${ultimaCarga ? '\nDescargada: ' + ultimaCarga.toLocaleString('es-SV') : ''}\nDatos del equipo: ${app.getPath('userData')}` }) }
     ] }
   ];
